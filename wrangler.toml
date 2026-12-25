@@ -8,7 +8,7 @@ directory = "./public"
 
 [[kv_namespaces]]
 binding = "SPN"
-id = "REMPLACE_PAR_L_ID_KV"
+id = "00dedb65ce0f43e29bac165b90cbb2bb"
 
 [vars]
 # Délai minimum entre deux mises à jour des classements Cito (économise ton quota)
