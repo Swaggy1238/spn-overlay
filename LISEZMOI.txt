@@ -1,0 +1,17 @@
+SPN ESPORT - overlays joueurs (Cloudflare Workers, gratuit, sans carte bancaire)
+
+Contenu : worker.js (API), wrangler.toml (config), public/index.html (admin avec code),
+          public/overlay.html (overlay OBS), public/logo.png (optionnel, ton logo)
+
+Mise en place (une seule fois), dans un terminal ouvert dans ce dossier :
+  npx wrangler login
+  npx wrangler kv namespace create SPN       -> copie l'id affiche dans wrangler.toml (REMPLACE_PAR_L_ID_KV)
+  npx wrangler secret put ADMIN_PASSWORD     -> le code d'acces a l'admin (long et unique)
+  npx wrangler secret put CITO_API_KEY       -> ta cle Cito (sans elle : rangs manuels seulement)
+  npx wrangler deploy
+
+Le deploiement affiche l'adresse https://spn-overlay-api.XXXX.workers.dev :
+  - Admin    : cette adresse, puis le code
+  - Overlays : liens a copier depuis l'admin (https://.../overlay?p=Pseudo)
+
+Mise a jour du code plus tard : remplace les fichiers puis relance  npx wrangler deploy

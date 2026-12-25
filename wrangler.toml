@@ -1,0 +1,17 @@
+name = "spn-overlay-api"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+
+# Pages admin + overlay (fichiers statiques gratuits)
+[assets]
+directory = "./public"
+
+[[kv_namespaces]]
+binding = "SPN"
+id = "REMPLACE_PAR_L_ID_KV"
+
+[vars]
+# Délai minimum entre deux mises à jour des classements Cito (économise ton quota)
+REFRESH_MINUTES = "15"
+# Au-delà de ce délai sans mise à jour réussie, les rangs automatiques sont masqués
+STALE_MINUTES = "45"
