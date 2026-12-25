@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>SPN ESPORT – Overlay joueur</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;600&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --navy: #0a1f44;
+  --blue: #1b4fd8;
+  --ice: #eaf0fc;
+  --line: #d3ddf2;
+  --mute: #5e6f94;
+  --white: #ffffff;
+  --cond: 'Barlow Condensed', 'Arial Narrow', Arial, sans-serif;
+  --shadow: 0 6px 18px rgba(4, 12, 32, .35);
+}
+html, body { margin: 0; background: transparent; overflow: hidden; }
+body { font-family: 'Barlow', Arial, sans-serif; color: var(--navy); }
+
+#root { display: flex; align-items: flex-start; gap: var(--gap, 12px); padding: 8px; width: max-content; }
+.slot { display: flex; flex-direction: column; width: var(--w, 540px); animation: in .45s cubic-bezier(.2, .7, .2, 1) both; }
+@keyframes in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+.card { display: flex; align-items: stretch; height: 92px; background: var(--white); box-shadow: var(--shadow); }
+
+/* Bloc classement : seul élément coloré, bord droit en biais */
+.rank {
+  flex: none; box-sizing: border-box; width: 150px; margin-right: -18px; padding: 0 34px 0 18px;
+  display: flex; flex-direction: column; justify-content: center;
+  background: var(--blue); color: var(--white);
+  clip-path: polygon(0 0, 100% 0, calc(100% - 18px) 100%, 0 100%);
+}
+.rank .n { font: 700 54px/.95 var(--cond); letter-spacing: .5px; }
+.rank .l { margin-top: 4px; font-size: 13px; font-weight: 600; opacity: .85; white-space: nowrap; }
+
+.info { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 7px; padding: 0 14px 0 32px; }
+.who { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.flag { flex: none; width: 30px; height: 20px; object-fit: cover; box-shadow: 0 0 0 1px var(--line); }
+.flag[hidden], .stat[hidden], .stats[hidden], .tag[hidden] { display: none; }
+.name { font: 700 36px/1 var(--cond); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.stats { display: flex; align-items: stretch; }
+.stat { display: flex; align-items: baseline; gap: 6px; }
+.stat:not([hidden]) ~ .stat:not([hidden]) { padding-left: 16px; margin-left: 16px; border-left: 1px solid var(--line); }
+.stat span { font-size: 13px; font-weight: 600; color: var(--mute); }
+.stat b { font: 700 23px/1 var(--cond); padding: 1px 4px; margin: -1px -4px; }
+
+.logo { flex: none; align-self: center; height: 58px; margin-right: 16px; }
+
+/* Sans classement (pas de cup ou classement indisponible) : pas de bloc, juste un liseré bleu */
+.norank .card { border-left: 6px solid var(--blue); }
+.norank .rank { display: none; }
+.norank .info { padding-left: 18px; }
+
+/* Mention en petit sous la carte */
+.tag { align-self: flex-start; margin-left: 132px; padding: 3px 14px 4px; font-size: 13px; font-weight: 600; box-shadow: var(--shadow); }
+.norank .tag { margin-left: 6px; }
+.tag.officiel { background: var(--blue); color: var(--white); }
+.tag.academique { background: var(--white); color: var(--navy); }
+
+.chg { animation: chg 1.6s ease-out; }
+@keyframes chg { 0% { background: var(--blue); color: var(--white); } 100% { background: transparent; color: inherit; } }
+
+.help { background: var(--white); color: var(--navy); padding: 14px 18px; font-size: 15px; }
+.help code { background: var(--ice); padding: 1px 5px; }
+
+@media (prefers-reduced-motion: reduce) { .slot, .chg { animation: none; } }
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script>
+/*
+  Source navigateur OBS :
+    overlay.html?p=Pseudo1                  une carte
+    overlay.html?p=Pseudo1,Pseudo2,Pseudo3  plusieurs cartes côte à côte
+  Options :
+    &refresh=20    secondes entre deux mises à jour (minimum 5)
+    &w=540         largeur d'une carte en pixels
+    &gap=12        espace entre les cartes en pixels
+    &data=URL      autre source de données (par défaut : /players sur le même site)
+*/
+const q = new URLSearchParams(location.search);
+const names = (q.get('p') || '').split(',').map(s => s.trim()).filter(Boolean);
+const dataUrl = q.get('data') || '/players';
+const every = Math.max(5, Number(q.get('refresh')) || 20) * 1000;
+if (q.get('w')) document.documentElement.style.setProperty('--w', parseInt(q.get('w'), 10) + 'px');
+if (q.get('gap')) document.documentElement.style.setProperty('--gap', parseInt(q.get('gap'), 10) + 'px');
+
+const root = document.getElementById('root');
+const norm = s => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+const has = v => v !== null && v !== undefined && v !== '';
+const num = v => Number.isFinite(+v) ? (+v).toLocaleString('fr-FR') : String(v);
+const STATUTS = { officiel: 'Joueur Officiel', academique: 'Joueur Académique' };
+
+function make(name) {
+  const el = document.createElement('div');
+  el.className = 'slot norank';
+  el.innerHTML =
+    '<div class="card">' +
+      '<div class="rank"><div class="n" data-k="rang"></div><div class="l">Classement cup</div></div>' +
+      '<div class="info">' +
+        '<div class="who"><img class="flag" alt="" hidden><div class="name"></div></div>' +
+        '<div class="stats" hidden>' +
+          '<div class="stat" hidden><span>PR</span><b data-k="pr"></b></div>' +
+          '<div class="stat" hidden><span>Division</span><b data-k="division"></b></div>' +
+        '</div>' +
+      '</div>' +
+      '<img class="logo" src="/logo.png" alt="" onerror="this.remove()">' +
+    '</div>' +
+    '<div class="tag" hidden></div>';
+  el.querySelector('.name').textContent = name;
+  el.querySelector('.flag').addEventListener('error', e => { e.target.hidden = true; });
+  return el;
+}
+
+function setText(node, txt) {
+  if (node.textContent === txt) return;
+  const seen = node.dataset.seen;
+  node.textContent = txt;
+  node.dataset.seen = txt ? '1' : '';
+  if (seen && txt) {
+    node.classList.remove('chg');
+    void node.offsetWidth;
+    node.classList.add('chg');
+  }
+}
+
+function update(el, p) {
+  const k = key => el.querySelector(`[data-k="${key}"]`);
+  // classement : uniquement s'il existe vraiment (jamais de tiret)
+  const hasRank = has(p.rang) && Number.isFinite(+p.rang);
+  el.classList.toggle('norank', !hasRank);
+  setText(k('rang'), hasRank ? '#' + p.rang : '');
+  k('rang').style.fontSize = hasRank && String(p.rang).length >= 3 ? '42px' : '';
+  // PR et division : masqués s'ils sont vides
+  for (const f of ['pr', 'division']) {
+    const on = has(p[f]);
+    k(f).parentElement.hidden = !on;
+    setText(k(f), on ? num(p[f]) : '');
+  }
+  el.querySelector('.stats').hidden = !has(p.pr) && !has(p.division);
+  // drapeau
+  const flag = el.querySelector('.flag');
+  const code = String(p.pays || '').toLowerCase().trim();
+  if (/^[a-z]{2}(-[a-z]{2,3})?$/.test(code)) {
+    const src = 'https://flagcdn.com/w80/' + code + '.png';
+    if (flag.getAttribute('src') !== src) { flag.hidden = false; flag.src = src; }
+  } else {
+    flag.hidden = true;
+  }
+  // mention sous la carte
+  const tag = el.querySelector('.tag');
+  const label = STATUTS[p.statut];
+  tag.hidden = !label;
+  tag.className = 'tag' + (label ? ' ' + p.statut : '');
+  tag.textContent = label || '';
+}
+
+const cards = new Map();
+if (!names.length) {
+  root.innerHTML = '<div class="help">Ajoute <code>?p=Pseudo</code> à l’adresse, par exemple <code>/overlay?p=Pseudo1,Pseudo2</code>.</div>';
+} else {
+  names.forEach(n => { const el = make(n); cards.set(n, el); root.appendChild(el); });
+}
+
+async function load() {
+  try {
+    const sep = dataUrl.includes('?') ? '&' : '?';
+    const r = await fetch(dataUrl + sep + 't=' + Date.now(), { cache: 'no-store' });
+    if (!r.ok) return;
+    const j = await r.json();
+    const list = Array.isArray(j) ? j : (j.players || []);
+    cards.forEach((el, name) => {
+      const p = list.find(x => norm(x.pseudo) === norm(name));
+      update(el, p || {});
+    });
+  } catch (e) { /* erreur réseau : on garde ce qui est affiché */ }
+}
+
+if (cards.size) { load(); setInterval(load, every); }
+</script>
+</body>
+</html>
