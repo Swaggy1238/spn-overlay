@@ -174,7 +174,10 @@ export default {
 
     if (req.method === 'GET' && pathname === '/players') {
       const [players, board] = await Promise.all([getPlayers(env), getBoard(env)]);
-      if (players.length && Date.now() - board.attemptAt > refreshMs(env)) ctx.waitUntil(refresh(env, players));
+      // Zéro requête Cito automatique sans cup connue : seul le bouton
+      // « Actualiser » de l'admin peut découvrir une nouvelle cup. Une fois
+      // une cup détectée, l'auto-refresh reprend toutes les REFRESH_MINUTES.
+      if (players.length && board.cups?.length && Date.now() - board.attemptAt > refreshMs(env)) ctx.waitUntil(refresh(env, players));
       const auto = isFresh(board, env);
       return json({
         players: players.map(p => ({
@@ -212,7 +215,7 @@ export default {
         await env.SPN.put('players', JSON.stringify(list));
         if (env.CITO_API_KEY && list.length) {
           const b = await getBoard(env);
-          if (Date.now() - b.attemptAt > 60000) ctx.waitUntil(refresh(env, list)); // rang tout de suite pour les nouveaux joueurs
+          if (b.cups?.length && Date.now() - b.attemptAt > 60000) ctx.waitUntil(refresh(env, list)); // seulement si une cup est déjà connue
         }
         return json({ ok: true, count: list.length });
       }
