@@ -65,7 +65,18 @@ td.auto.none { color: var(--mute); font-weight: 400; }
 .lk { display: flex; gap: 8px; }
 .lk input { font-size: 13px; }
 .who { margin-bottom: 6px; font-weight: 700; }
-@media (max-width: 860px) { .ov { grid-template-columns: 1fr; } }
+.gear { font-size: 20px; line-height: 1; padding: 8px 12px; }
+.switch { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+.switch input { display: none; }
+.switch .track { width: 52px; height: 28px; border-radius: 999px; background: #b9c7e6; position: relative; transition: background .2s; flex: none; }
+.switch .track::after { content: ''; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; transition: left .2s; }
+.switch input:checked + .track { background: var(--ok); }
+.switch input:checked + .track::after { left: 27px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px 18px; }
+.grid .check { display: flex; align-items: center; gap: 9px; font-size: 14px; color: var(--navy); }
+.grid .check input { width: auto; }
+.grid small { display: block; color: var(--mute); font-size: 12px; margin-top: 3px; }
+@media (max-width: 860px) { .ov { grid-template-columns: 1fr; } .pill { flex-wrap: wrap; } }
 </style>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700&display=swap" rel="stylesheet">
 </head>
@@ -86,6 +97,7 @@ td.auto.none { color: var(--mute); font-weight: 400; }
   <header>
     <div class="brand">SPN <span>ESPORT</span></div>
     <div class="sub">Overlays joueurs</div>
+    <button class="gear" id="gear" type="button" title="Paramètres" aria-label="Paramètres">⚙️</button>
     <button id="logout" type="button">Se déconnecter</button>
   </header>
   <main>
@@ -94,8 +106,36 @@ td.auto.none { color: var(--mute); font-weight: 400; }
       <p class="hint">Le rang est cherché avec le pseudo Epic dans les cups en cours. Sans cup ou sans réponse de Cito, aucun rang n’apparaît sur l’overlay (sauf rang manuel).</p>
       <div class="pill" id="cito">
         <div><b id="citoT"></b><span id="citoD"></span></div>
+        <label class="switch" title="Activer ou désactiver les appels Cito"><input type="checkbox" id="citoToggle"><span class="track"></span><span id="citoToggleLabel">Cito ON</span></label>
         <button class="sec" id="refresh" type="button">Actualiser</button>
       </div>
+    </section>
+
+    <section class="box" id="settingsBox" hidden>
+      <h2>⚙️ Paramètres</h2>
+      <p class="hint">Ces réglages sont enregistrés sur le serveur et s’appliquent à tous les overlays. Les secrets (code admin, clés Cito) restent dans Cloudflare.</p>
+      <div class="grid">
+        <label class="check"><input type="checkbox" id="s_citoEnabled"> Appels Cito activés (ON/OFF)</label>
+        <label>Délai de rafraîchissement Cito (minutes)<input type="number" id="s_refreshMinutes" min="1" max="180"><small>Entre deux mises à jour pendant une cup.</small></label>
+        <label>Rang affiché sans réponse Cito (minutes)<input type="number" id="s_staleMinutes" min="5" max="1440"><small>Après ce délai sans succès, les rangs automatiques sont masqués.</small></label>
+        <label>Cups suivies en même temps (max)<input type="number" id="s_maxCups" min="1" max="12"></label>
+        <label>Lignes de classement par page<input type="number" id="s_pageSize" min="50" max="500" step="50"></label>
+        <label>Pages de classement lues par cup<input type="number" id="s_maxPages" min="1" max="10"><small>Plus de pages = joueurs plus bas au classement trouvés, mais plus de requêtes.</small></label>
+        <label class="check"><input type="checkbox" id="s_autoDiscover"> Chercher une nouvelle cup automatiquement<small>Consomme des requêtes Cito même sans cup. Désactivé = zéro requête sans cup.</small></label>
+        <label>Rafraîchissement des overlays OBS (secondes)<input type="number" id="s_overlayRefreshSec" min="5" max="300"></label>
+        <label>Largeur du classement cup (pixels)<input type="number" id="s_boardWidth" min="360" max="900" step="10"></label>
+        <label>Joueurs max dans le classement cup<input type="number" id="s_boardMaxPlayers" min="1" max="50"></label>
+        <label class="check"><input type="checkbox" id="s_showPr"> Afficher le PR</label>
+        <label class="check"><input type="checkbox" id="s_showDivision"> Afficher la division</label>
+        <label class="check"><input type="checkbox" id="s_showStatut"> Afficher Officiel / Académique</label>
+        <label class="check"><input type="checkbox" id="s_showFlag"> Afficher les drapeaux</label>
+        <label class="check"><input type="checkbox" id="s_showUnranked"> Afficher aussi les joueurs sans rang dans le classement cup</label>
+      </div>
+      <div class="bar">
+        <button id="saveSettings" type="button">Enregistrer les paramètres</button>
+        <button class="sec" id="resetSettings" type="button">Réinitialiser</button>
+      </div>
+      <div class="msg" id="settingsMsg" role="status"></div>
     </section>
 
     <section class="box">
@@ -130,6 +170,29 @@ const norm = s => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toL
 
 let pw = '';
 let dirty = false;
+let SETTINGS = {};
+const SETTING_FIELDS = ['refreshMinutes','staleMinutes','maxCups','pageSize','maxPages','overlayRefreshSec','boardWidth','boardMaxPlayers'];
+const SETTING_CHECKS = ['citoEnabled','autoDiscover','showPr','showDivision','showStatut','showFlag','showUnranked'];
+const DEFAULT_SETTINGS = { citoEnabled:true, refreshMinutes:15, staleMinutes:45, maxCups:6, pageSize:200, maxPages:3, autoDiscover:false, overlayRefreshSec:20, boardWidth:540, boardMaxPlayers:20, showPr:true, showDivision:true, showStatut:true, showFlag:true, showUnranked:false };
+function fillSettings(st) {
+  SETTINGS = { ...DEFAULT_SETTINGS, ...(st || {}) };
+  SETTING_FIELDS.forEach(f => { const el = $('#s_' + f); if (el) el.value = SETTINGS[f]; });
+  SETTING_CHECKS.forEach(f => { const el = $('#s_' + f); if (el) el.checked = !!SETTINGS[f]; });
+  $('#citoToggle').checked = !!SETTINGS.citoEnabled;
+  $('#citoToggleLabel').textContent = SETTINGS.citoEnabled ? 'Cito ON' : 'Cito OFF';
+}
+function collectSettings() {
+  const out = {};
+  SETTING_FIELDS.forEach(f => out[f] = Number($('#s_' + f).value));
+  SETTING_CHECKS.forEach(f => out[f] = $('#s_' + f).checked);
+  return out;
+}
+async function saveSettings(st, note) {
+  const j = await call('/admin/settings', 'PUT', { settings: st });
+  fillSettings(j.settings);
+  if (note) { const m = $('#settingsMsg'); m.textContent = note; m.className = 'msg ok'; }
+  return j.settings;
+}
 
 function show(view) { $('#login').hidden = view !== 'login'; $('#app').hidden = view !== 'app'; if (view === 'login') $('#code').focus(); }
 function setDirty(v) { dirty = v; $('#dirty').hidden = !v; }
@@ -177,7 +240,8 @@ const hhmm = t => new Date(t).toLocaleTimeString('fr-FR', { hour: '2-digit', min
 
 function renderStatus(j) {
   const box = $('#cito'); let cls = '', t, d = '';
-  if (!j.citoConfigured) { t = 'Classement automatique non configuré'; d = 'Seuls les rangs manuels s’affichent sur l’overlay.'; }
+  if (j.settings && j.settings.citoEnabled === false) { cls = 'bad'; t = 'Appels Cito désactivés (OFF)'; d = 'Aucune requête Cito ne sera faite. Réactive le bouton ON/OFF pour reprendre le classement cup.'; }
+  else if (!j.citoConfigured) { t = 'Classement automatique non configuré'; d = 'Seuls les rangs manuels s’affichent sur l’overlay.'; }
   else if (j.error) { cls = 'bad'; t = 'Classement en direct indisponible'; d = j.error + (j.fetchedAt ? ' – dernière mise à jour réussie à ' + hhmm(j.fetchedAt) + '. Sans succès pendant ' + j.staleMinutes + ' min, les rangs automatiques sont masqués.' : ' – aucun rang automatique n’est affiché.'); }
   else if (!j.fetchedAt) { cls = 'warn'; t = 'Pas encore de mise à jour'; d = 'Clique sur « Actualiser » pour interroger Cito.'; }
   else if (!j.cups.length) { t = 'Aucune cup en cours'; d = 'Aucun rang automatique n’est affiché (vérifié à ' + hhmm(j.fetchedAt) + ').'; }
@@ -246,6 +310,7 @@ function renderLinks(players) {
 }
 
 function render(j) {
+  fillSettings(j.settings);
   renderStatus(j);
   $('#rows').textContent = '';
   (j.players.length ? j.players : [{}]).forEach(addRow);
@@ -287,6 +352,26 @@ $('#refresh').onclick = async () => {
     if (!wasDirty) render(j); else { renderLinks(j.players); }
     void keep;
   } catch (e) { fail(e); } finally { btn.disabled = false; btn.textContent = 'Actualiser'; }
+};
+
+$('#gear').onclick = () => { const b = $('#settingsBox'); b.hidden = !b.hidden; if (!b.hidden) b.scrollIntoView({ behavior: 'smooth' }); };
+$('#citoToggle').addEventListener('change', async e => {
+  const on = e.target.checked;
+  try {
+    await saveSettings({ ...SETTINGS, citoEnabled: on });
+    msg(on ? 'Appels Cito activés. Clique sur Actualiser pour chercher la cup en cours.' : 'Appels Cito désactivés : plus aucune requête ne sera faite.');
+    await reload();
+  } catch (err) { e.target.checked = !on; fail(err); }
+});
+$('#saveSettings').onclick = async () => {
+  const btn = $('#saveSettings'); btn.disabled = true;
+  try { await saveSettings(collectSettings(), 'Paramètres enregistrés. Les overlays les appliquent sous quelques secondes.'); await reload(); }
+  catch (e) { fail(e); } finally { btn.disabled = false; }
+};
+$('#resetSettings').onclick = async () => {
+  if (!confirm('Remettre tous les paramètres par défaut ?')) return;
+  try { await saveSettings({ ...DEFAULT_SETTINGS }, 'Paramètres réinitialisés.'); await reload(); }
+  catch (e) { fail(e); }
 };
 
 /* ---------- Démarrage : reprise de session sinon écran de connexion ---------- */
