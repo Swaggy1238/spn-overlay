@@ -131,7 +131,7 @@ function make(name) {
           '<div class="stat" hidden><span>Division</span><b data-k="division"></b></div>' +
         '</div>' +
       '</div>' +
-      '<img class="logo" src="/logo.png" alt="" onerror="if(!this.dataset.j){this.dataset.j=1;this.src='/logo.jpg'}else this.remove()">' +
+      '<img class="logo" src="/logo.png" alt="" onerror="this.remove()">' +
     '</div>' +
     '<div class="tag" hidden></div>';
   el.querySelector('.name').textContent = name;
@@ -199,7 +199,7 @@ function renderBoard(list, cups) {
   const board = document.createElement('div');
   board.className = 'board';
   const h = document.createElement('h1');
-  h.innerHTML = '<img src="/logo.png" alt="" onerror="if(!this.dataset.j){this.dataset.j=1;this.src='/logo.jpg'}else this.remove()">CLASSEMENT <span>CUP</span>';
+  h.innerHTML = '<img src="/logo.png" alt="" onerror="this.remove()">CLASSEMENT <span>CUP</span>';
   board.appendChild(h);
   const cupNames = [...new Set([...(cups || []), ...ranked.map(p => p.cup).filter(Boolean)])];
   if (cupNames.length) {
