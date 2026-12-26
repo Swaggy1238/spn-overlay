@@ -37,14 +37,37 @@ const CITO = {
   leaderboard: id => `/fortnite/tournaments/${encodeURIComponent(id)}/leaderboard`,
 };
 
+// Plusieurs clés Cito possibles, toutes en secrets Cloudflare :
+//   CITO_API_KEY, CITO_API_KEY_2, CITO_API_KEY_3, ... jusqu'à CITO_API_KEY_10
+// ou un seul secret CITO_API_KEYS avec les clés séparées par des virgules.
+// Les requêtes tournent entre les clés pour répartir le quota, et si une clé
+// répond 401/403/429 (refusée ou limite atteinte), la suivante est essayée.
+function citoKeys(env) {
+  const keys = [];
+  const add = v => { for (const k of String(v || '').split(/[,\s]+/)) if (k && !keys.includes(k)) keys.push(k); };
+  add(env.CITO_API_KEYS);
+  add(env.CITO_API_KEY);
+  for (let i = 2; i <= 10; i++) add(env[`CITO_API_KEY_${i}`]);
+  return keys;
+}
+let citoKeyCursor = 0;
+
 async function cito(env, path, params = {}) {
+  const keys = citoKeys(env);
+  if (!keys.length) throw new Error('Aucune clé Cito configurée');
   const base = (env.CITO_BASE || 'https://api.citoapi.com/api/v1').replace(/\/$/, '');
   const qs = new URLSearchParams(params).toString();
-  const r = await fetch(base + path + (qs ? '?' + qs : ''), {
-    headers: { 'x-api-key': env.CITO_API_KEY, accept: 'application/json' },
-  });
-  if (!r.ok) throw new Error(`Cito HTTP ${r.status} sur ${path}`);
-  return r.json();
+  const url = base + path + (qs ? '?' + qs : '');
+  const start = citoKeyCursor++ % keys.length; // répartition entre les clés
+  let lastStatus = 0;
+  for (let n = 0; n < keys.length; n++) {
+    const key = keys[(start + n) % keys.length];
+    const r = await fetch(url, { headers: { 'x-api-key': key, accept: 'application/json' } });
+    if (r.ok) return r.json();
+    lastStatus = r.status;
+    if (![401, 403, 429].includes(r.status)) break; // autre erreur : changer de clé ne sert à rien
+  }
+  throw new Error(`Cito HTTP ${lastStatus} sur ${path} (${keys.length} clé(s) essayée(s))`);
 }
 
 function pickList(j) {
@@ -116,7 +139,7 @@ function refresh(env, players) {
   if (inflight) return inflight;
   inflight = (async () => {
     const old = await getBoard(env);
-    if (!env.CITO_API_KEY) return { ...old, error: 'CITO_API_KEY non configurée' };
+    if (!citoKeys(env).length) return { ...old, error: 'Aucune clé Cito configurée' };
     let b;
     try {
       b = { cups: await buildCups(env, players), fetchedAt: Date.now(), attemptAt: Date.now(), error: null };
@@ -204,7 +227,8 @@ export default {
           live: auto && !board.error,
           staleMinutes: staleMin(env),
           cups: (board.cups || []).map(c => ({ name: c.name, total: c.total })),
-          citoConfigured: !!env.CITO_API_KEY,
+          citoConfigured: citoKeys(env).length > 0,
+          citoKeys: citoKeys(env).length,
         });
       }
 
@@ -213,7 +237,7 @@ export default {
         try { body = await req.json(); } catch { return json({ error: 'JSON invalide' }, 400); }
         const list = (Array.isArray(body.players) ? body.players : []).map(clean).filter(p => p.pseudo).slice(0, 50);
         await env.SPN.put('players', JSON.stringify(list));
-        if (env.CITO_API_KEY && list.length) {
+        if (citoKeys(env).length && list.length) {
           const b = await getBoard(env);
           if (b.cups?.length && Date.now() - b.attemptAt > 60000) ctx.waitUntil(refresh(env, list)); // seulement si une cup est déjà connue
         }
