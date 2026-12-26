@@ -69,7 +69,21 @@ body { font-family: 'Barlow', Arial, sans-serif; color: var(--navy); }
 .help { background: var(--white); color: var(--navy); padding: 14px 18px; font-size: 15px; }
 .help code { background: var(--ice); padding: 1px 5px; }
 
-@media (prefers-reduced-motion: reduce) { .slot, .chg { animation: none; } }
+/* Classement général : un seul panneau avec tous les joueurs triés */
+.board { width: var(--w, 540px); background: var(--white); box-shadow: var(--shadow); animation: in .45s cubic-bezier(.2, .7, .2, 1) both; }
+.board h1 { margin: 0; padding: 14px 18px 12px; background: var(--navy); color: var(--white); font: 700 30px/1 var(--cond); letter-spacing: .5px; }
+.board h1 span { color: #8fb0ff; }
+.brow { display: grid; grid-template-columns: 58px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 10px 16px 10px 0; border-top: 1px solid var(--line); }
+.brow:first-of-type { border-top: 0; }
+.bpos { align-self: stretch; display: grid; place-items: center; background: var(--blue); color: var(--white); font: 700 26px/1 var(--cond); }
+.brow:nth-child(3) .bpos { background: var(--navy); }
+.bwho { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.bname { font: 700 27px/1 var(--cond); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bmeta { font-size: 13px; font-weight: 600; color: var(--mute); white-space: nowrap; }
+.bmeta b { color: var(--navy); font: 700 19px/1 var(--cond); }
+.bempty { padding: 16px 18px; color: var(--mute); font-weight: 600; }
+
+@media (prefers-reduced-motion: reduce) { .slot, .board, .chg { animation: none; } }
 </style>
 </head>
 <body>
@@ -80,6 +94,7 @@ body { font-family: 'Barlow', Arial, sans-serif; color: var(--navy); }
   Source navigateur OBS :
     overlay.html?p=Pseudo1                  une carte
     overlay.html?p=Pseudo1,Pseudo2,Pseudo3  plusieurs cartes côte à côte
+    overlay.html?classement=1                classement général de tous les joueurs
   Options :
     &refresh=20    secondes entre deux mises à jour (minimum 5)
     &w=540         largeur d'une carte en pixels
@@ -88,6 +103,7 @@ body { font-family: 'Barlow', Arial, sans-serif; color: var(--navy); }
 */
 const q = new URLSearchParams(location.search);
 const names = (q.get('p') || '').split(',').map(s => s.trim()).filter(Boolean);
+const boardMode = ['1', 'general', 'board'].includes((q.get('classement') || '').toLowerCase());
 const dataUrl = q.get('data') || '/players';
 const every = Math.max(5, Number(q.get('refresh')) || 20) * 1000;
 if (q.get('w')) document.documentElement.style.setProperty('--w', parseInt(q.get('w'), 10) + 'px');
@@ -163,8 +179,60 @@ function update(el, p) {
   tag.textContent = label || '';
 }
 
+/* ---------- Classement général ---------- */
+// Tri : rang cup croissant d'abord (sans rang = à la fin), puis PR décroissant.
+function renderBoard(list) {
+  const sorted = [...list].sort((a, b) => {
+    const ra = has(a.rang) ? +a.rang : Infinity, rb = has(b.rang) ? +b.rang : Infinity;
+    if (ra !== rb) return ra - rb;
+    return (+b.pr || 0) - (+a.pr || 0) || String(a.pseudo).localeCompare(String(b.pseudo), 'fr');
+  });
+  root.textContent = '';
+  const board = document.createElement('div');
+  board.className = 'board';
+  const h = document.createElement('h1');
+  h.innerHTML = 'SPN <span>ESPORT</span> — CLASSEMENT GÉNÉRAL';
+  board.appendChild(h);
+  if (!sorted.length) {
+    const e = document.createElement('div');
+    e.className = 'bempty'; e.textContent = 'Aucun joueur enregistré.';
+    board.appendChild(e);
+  }
+  sorted.forEach((p, i) => {
+    const row = document.createElement('div');
+    row.className = 'brow';
+    const pos = document.createElement('div');
+    pos.className = 'bpos'; pos.textContent = i + 1;
+    const who = document.createElement('div');
+    who.className = 'bwho';
+    const code = String(p.pays || '').toLowerCase().trim();
+    if (/^[a-z]{2}(-[a-z]{2,3})?$/.test(code)) {
+      const f = document.createElement('img');
+      f.className = 'flag'; f.alt = ''; f.src = 'https://flagcdn.com/w80/' + code + '.png';
+      f.addEventListener('error', () => f.remove());
+      who.appendChild(f);
+    }
+    const name = document.createElement('div');
+    name.className = 'bname'; name.textContent = p.pseudo || '';
+    who.appendChild(name);
+    const meta = document.createElement('div');
+    meta.className = 'bmeta';
+    const bits = [];
+    if (has(p.rang)) bits.push('Cup <b>#' + p.rang + '</b>');
+    if (has(p.pr)) bits.push('PR <b>' + num(p.pr) + '</b>');
+    if (has(p.division)) bits.push('Div. <b>' + num(p.division) + '</b>');
+    if (STATUTS[p.statut]) bits.push(STATUTS[p.statut]);
+    meta.innerHTML = bits.join(' &nbsp;·&nbsp; ');
+    row.append(pos, who, meta);
+    board.appendChild(row);
+  });
+  root.appendChild(board);
+}
+
 const cards = new Map();
-if (!names.length) {
+if (boardMode) {
+  renderBoard([]);
+} else if (!names.length) {
   root.innerHTML = '<div class="help">Ajoute <code>?p=Pseudo</code> à l’adresse, par exemple <code>/overlay?p=Pseudo1,Pseudo2</code>.</div>';
 } else {
   names.forEach(n => { const el = make(n); cards.set(n, el); root.appendChild(el); });
@@ -177,6 +245,7 @@ async function load() {
     if (!r.ok) return;
     const j = await r.json();
     const list = Array.isArray(j) ? j : (j.players || []);
+    if (boardMode) { renderBoard(list); return; }
     cards.forEach((el, name) => {
       const p = list.find(x => norm(x.pseudo) === norm(name));
       update(el, p || {});
@@ -184,7 +253,7 @@ async function load() {
   } catch (e) { /* erreur réseau : on garde ce qui est affiché */ }
 }
 
-if (cards.size) { load(); setInterval(load, every); }
+if (boardMode || cards.size) { load(); setInterval(load, every); }
 </script>
 </body>
 </html>
