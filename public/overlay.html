@@ -69,10 +69,11 @@ body { font-family: 'Barlow', Arial, sans-serif; color: var(--navy); }
 .help { background: var(--white); color: var(--navy); padding: 14px 18px; font-size: 15px; }
 .help code { background: var(--ice); padding: 1px 5px; }
 
-/* Classement général : un seul panneau avec tous les joueurs triés */
+/* Classement cup : un seul panneau avec les joueurs classés dans la cup en cours */
 .board { width: var(--w, 540px); background: var(--white); box-shadow: var(--shadow); animation: in .45s cubic-bezier(.2, .7, .2, 1) both; }
 .board h1 { margin: 0; padding: 14px 18px 12px; background: var(--navy); color: var(--white); font: 700 30px/1 var(--cond); letter-spacing: .5px; }
 .board h1 span { color: #8fb0ff; }
+.board .sub { padding: 8px 18px; background: var(--ice); color: var(--mute); font-size: 13px; font-weight: 600; }
 .brow { display: grid; grid-template-columns: 58px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 10px 16px 10px 0; border-top: 1px solid var(--line); }
 .brow:first-of-type { border-top: 0; }
 .bpos { align-self: stretch; display: grid; place-items: center; background: var(--blue); color: var(--white); font: 700 26px/1 var(--cond); }
@@ -94,7 +95,7 @@ body { font-family: 'Barlow', Arial, sans-serif; color: var(--navy); }
   Source navigateur OBS :
     overlay.html?p=Pseudo1                  une carte
     overlay.html?p=Pseudo1,Pseudo2,Pseudo3  plusieurs cartes côte à côte
-    overlay.html?classement=1                classement général de tous les joueurs
+    overlay.html?classement=1                classement des joueurs dans la cup en cours
   Options :
     &refresh=20    secondes entre deux mises à jour (minimum 5)
     &w=540         largeur d'une carte en pixels
@@ -179,30 +180,39 @@ function update(el, p) {
   tag.textContent = label || '';
 }
 
-/* ---------- Classement général ---------- */
-// Tri : rang cup croissant d'abord (sans rang = à la fin), puis PR décroissant.
-function renderBoard(list) {
-  const sorted = [...list].sort((a, b) => {
-    const ra = has(a.rang) ? +a.rang : Infinity, rb = has(b.rang) ? +b.rang : Infinity;
-    if (ra !== rb) return ra - rb;
-    return (+b.pr || 0) - (+a.pr || 0) || String(a.pseudo).localeCompare(String(b.pseudo), 'fr');
-  });
+/* ---------- Classement de la cup en cours ---------- */
+// Seuls les joueurs ayant un rang dans la cup en cours sont affichés,
+// triés par rang de cup. Sans cup : panneau vide avec l'explication.
+function renderBoard(list, cups) {
+  const ranked = list
+    .map(p => ({ ...p, rangCup: has(p.rangCup) ? +p.rangCup : (has(p.rang) ? +p.rang : null) }))
+    .filter(p => p.rangCup !== null && Number.isFinite(p.rangCup))
+    .sort((a, b) => a.rangCup - b.rangCup || (+b.pr || 0) - (+a.pr || 0));
   root.textContent = '';
   const board = document.createElement('div');
   board.className = 'board';
   const h = document.createElement('h1');
-  h.innerHTML = 'SPN <span>ESPORT</span> — CLASSEMENT GÉNÉRAL';
+  h.innerHTML = 'SPN <span>ESPORT</span> — CLASSEMENT CUP';
   board.appendChild(h);
-  if (!sorted.length) {
+  const cupNames = [...new Set([...(cups || []), ...ranked.map(p => p.cup).filter(Boolean)])];
+  if (cupNames.length) {
+    const sub = document.createElement('div');
+    sub.className = 'sub';
+    sub.textContent = cupNames.join(' · ');
+    board.appendChild(sub);
+  }
+  if (!ranked.length) {
     const e = document.createElement('div');
-    e.className = 'bempty'; e.textContent = 'Aucun joueur enregistré.';
+    e.className = 'bempty';
+    e.textContent = 'Aucune cup en cours, ou aucun joueur SPN classé pour le moment.';
     board.appendChild(e);
   }
-  sorted.forEach((p, i) => {
+  ranked.forEach(p => {
     const row = document.createElement('div');
     row.className = 'brow';
     const pos = document.createElement('div');
-    pos.className = 'bpos'; pos.textContent = i + 1;
+    pos.className = 'bpos'; pos.textContent = '#' + p.rangCup;
+    pos.style.fontSize = String(p.rangCup).length >= 3 ? '20px' : '';
     const who = document.createElement('div');
     who.className = 'bwho';
     const code = String(p.pays || '').toLowerCase().trim();
@@ -218,7 +228,6 @@ function renderBoard(list) {
     const meta = document.createElement('div');
     meta.className = 'bmeta';
     const bits = [];
-    if (has(p.rang)) bits.push('Cup <b>#' + p.rang + '</b>');
     if (has(p.pr)) bits.push('PR <b>' + num(p.pr) + '</b>');
     if (has(p.division)) bits.push('Div. <b>' + num(p.division) + '</b>');
     if (STATUTS[p.statut]) bits.push(STATUTS[p.statut]);
@@ -245,7 +254,7 @@ async function load() {
     if (!r.ok) return;
     const j = await r.json();
     const list = Array.isArray(j) ? j : (j.players || []);
-    if (boardMode) { renderBoard(list); return; }
+    if (boardMode) { renderBoard(list, j.cups || []); return; }
     cards.forEach((el, name) => {
       const p = list.find(x => norm(x.pseudo) === norm(name));
       update(el, p || {});
