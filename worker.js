@@ -6,6 +6,7 @@
 //    GET  /admin/players    mot de passe -> liste complète + état du classement
 //    PUT  /admin/players    mot de passe -> enregistre la liste des joueurs
 //    POST /admin/refresh    mot de passe -> force la mise à jour des classements Cito
+//    PUT  /admin/settings   mot de passe -> enregistre les paramètres (écrou dans l'admin)
 //
 // Le rang est cherché avec le pseudo Epic du joueur dans toutes les cups en cours
 // (si le joueur est dans plusieurs, la plus récente est retenue). Sans cup en cours,
@@ -26,9 +27,46 @@ const ts = v => { const t = Date.parse(v); return isNaN(t) ? 0 : t; };
 const getPlayers = async env => (await env.SPN.get('players', 'json')) || [];
 const getBoard = async env => (await env.SPN.get('board', 'json')) || { cups: [], fetchedAt: 0, attemptAt: 0, error: null };
 
-const refreshMs = env => (Number(env.REFRESH_MINUTES) || 15) * 60000;
-const staleMin = env => Number(env.STALE_MINUTES) || 45;
-const isFresh = (b, env) => !!b.fetchedAt && Date.now() - b.fetchedAt < staleMin(env) * 60000;
+// Paramètres modifiables depuis l'admin (bouton écrou), stockés en KV.
+const DEFAULT_SETTINGS = {
+  citoEnabled: true,        // interrupteur ON/OFF des appels Cito
+  refreshMinutes: 15,       // délai entre deux rafraîchissements pendant une cup
+  staleMinutes: 45,         // durée pendant laquelle un rang reste affiché sans réponse Cito
+  maxCups: 6,               // nombre max de cups suivies en même temps
+  pageSize: 200,            // lignes de classement demandées par page Cito
+  maxPages: 3,              // pages de classement lues par cup
+  autoDiscover: false,      // chercher une nouvelle cup tout seul (consomme des requêtes même sans cup)
+  overlayRefreshSec: 20,    // délai de rafraîchissement des overlays OBS
+  boardWidth: 540,          // largeur du panneau classement cup
+  boardMaxPlayers: 20,      // nombre max de joueurs affichés dans le classement cup
+  showPr: true, showDivision: true, showStatut: true, showFlag: true,
+  showUnranked: false,      // afficher aussi les joueurs sans rang dans le classement cup
+};
+const clamp = (v, min, max, dflt) => Number.isFinite(+v) ? Math.min(max, Math.max(min, Math.round(+v))) : dflt;
+function cleanSettings(x = {}) {
+  const d = DEFAULT_SETTINGS, b = (v, dv) => typeof v === 'boolean' ? v : dv;
+  return {
+    citoEnabled: b(x.citoEnabled, d.citoEnabled),
+    refreshMinutes: clamp(x.refreshMinutes, 1, 180, d.refreshMinutes),
+    staleMinutes: clamp(x.staleMinutes, 5, 1440, d.staleMinutes),
+    maxCups: clamp(x.maxCups, 1, 12, d.maxCups),
+    pageSize: clamp(x.pageSize, 50, 500, d.pageSize),
+    maxPages: clamp(x.maxPages, 1, 10, d.maxPages),
+    autoDiscover: b(x.autoDiscover, d.autoDiscover),
+    overlayRefreshSec: clamp(x.overlayRefreshSec, 5, 300, d.overlayRefreshSec),
+    boardWidth: clamp(x.boardWidth, 360, 900, d.boardWidth),
+    boardMaxPlayers: clamp(x.boardMaxPlayers, 1, 50, d.boardMaxPlayers),
+    showPr: b(x.showPr, d.showPr), showDivision: b(x.showDivision, d.showDivision),
+    showStatut: b(x.showStatut, d.showStatut), showFlag: b(x.showFlag, d.showFlag),
+    showUnranked: b(x.showUnranked, d.showUnranked),
+  };
+}
+const getSettings = async env => cleanSettings({
+  refreshMinutes: Number(env.REFRESH_MINUTES) || undefined,
+  staleMinutes: Number(env.STALE_MINUTES) || undefined,
+  ...((await env.SPN.get('settings', 'json')) || {}),
+});
+const isFresh = (b, settings) => !!b.fetchedAt && Date.now() - b.fetchedAt < settings.staleMinutes * 60000;
 
 // ---------- Cito : endpoints à adapter ici si besoin ----------
 
@@ -105,11 +143,11 @@ function isActive(t, now) {
 const matches = (names, w) => names.some(x => x === w || (w.length >= 3 && x.includes(w)));
 
 // On ne garde que les lignes des joueurs enregistrés : le stockage reste minuscule.
-async function buildCups(env, players) {
+async function buildCups(env, players, settings) {
   const wanted = players.map(p => norm(p.epic || p.pseudo)).filter(Boolean);
   const now = Date.now();
-  const size = Number(env.PAGE_SIZE) || 200, maxPages = Number(env.MAX_PAGES) || 3;
-  const active = pickList(await cito(env, CITO.tournaments, { limit: 50 })).filter(t => isActive(t, now)).slice(0, 6);
+  const size = settings.pageSize, maxPages = settings.maxPages;
+  const active = pickList(await cito(env, CITO.tournaments, { limit: 50 })).filter(t => isActive(t, now)).slice(0, settings.maxCups);
   const cups = [];
   let firstError = null;
   for (const t of active) {
@@ -138,11 +176,13 @@ let inflight = null;
 function refresh(env, players) {
   if (inflight) return inflight;
   inflight = (async () => {
+    const settings = await getSettings(env);
     const old = await getBoard(env);
+    if (!settings.citoEnabled) return { ...old, error: 'Appels Cito désactivés dans les paramètres' };
     if (!citoKeys(env).length) return { ...old, error: 'Aucune clé Cito configurée' };
     let b;
     try {
-      b = { cups: await buildCups(env, players), fetchedAt: Date.now(), attemptAt: Date.now(), error: null };
+      b = { cups: await buildCups(env, players, settings), fetchedAt: Date.now(), attemptAt: Date.now(), error: null };
     } catch (e) {
       b = { ...old, attemptAt: Date.now(), error: String(e.message || e) };
     }
@@ -196,17 +236,26 @@ export default {
     const { pathname } = new URL(req.url);
 
     if (req.method === 'GET' && pathname === '/players') {
-      const [players, board] = await Promise.all([getPlayers(env), getBoard(env)]);
-      // Zéro requête Cito automatique sans cup connue : seul le bouton
-      // « Actualiser » de l'admin peut découvrir une nouvelle cup. Une fois
-      // une cup détectée, l'auto-refresh reprend toutes les REFRESH_MINUTES.
-      if (players.length && board.cups?.length && Date.now() - board.attemptAt > refreshMs(env)) ctx.waitUntil(refresh(env, players));
-      const auto = isFresh(board, env);
+      const [players, board, settings] = await Promise.all([getPlayers(env), getBoard(env), getSettings(env)]);
+      // Zéro requête Cito automatique sans cup connue (sauf si autoDiscover est
+      // activé dans les paramètres) : seul le bouton « Actualiser » de l'admin
+      // peut découvrir une nouvelle cup. Une fois une cup détectée,
+      // l'auto-refresh reprend toutes les refreshMinutes minutes.
+      const due = Date.now() - board.attemptAt > settings.refreshMinutes * 60000;
+      if (settings.citoEnabled && players.length && due && (board.cups?.length || settings.autoDiscover)) ctx.waitUntil(refresh(env, players));
+      const auto = settings.citoEnabled && isFresh(board, settings);
       return json({
-        players: players.map(p => ({
-          pseudo: p.pseudo, pays: p.pays, pr: p.pr, division: p.division, statut: p.statut || '',
-          rang: p.rangManuel ?? (auto ? (lookup(board, p)?.rang ?? null) : null),
-        })),
+        players: players.map(p => {
+          const hit = auto ? lookup(board, p) : null;
+          return {
+            pseudo: p.pseudo, pays: p.pays, pr: p.pr, division: p.division, statut: p.statut || '',
+            rang: p.rangManuel ?? (hit?.rang ?? null),
+            rangCup: hit?.rang ?? null,
+            cup: hit?.cup ?? null,
+          };
+        }),
+        cups: auto ? (board.cups || []).map(c => c.name) : [],
+        settings,
         updated: board.fetchedAt,
       });
     }
@@ -218,14 +267,15 @@ export default {
       }
 
       if (req.method === 'GET' && pathname === '/admin/players') {
-        const [players, board] = await Promise.all([getPlayers(env), getBoard(env)]);
-        const auto = isFresh(board, env);
+        const [players, board, settings] = await Promise.all([getPlayers(env), getBoard(env), getSettings(env)]);
+        const auto = settings.citoEnabled && isFresh(board, settings);
         return json({
           players: players.map(p => { const h = auto ? lookup(board, p) : null; return { ...p, rangAuto: h?.rang ?? null, cupAuto: h?.cup ?? null }; }),
           fetchedAt: board.fetchedAt,
           error: board.error,
           live: auto && !board.error,
-          staleMinutes: staleMin(env),
+          staleMinutes: settings.staleMinutes,
+          settings,
           cups: (board.cups || []).map(c => ({ name: c.name, total: c.total })),
           citoConfigured: citoKeys(env).length > 0,
           citoKeys: citoKeys(env).length,
@@ -237,14 +287,25 @@ export default {
         try { body = await req.json(); } catch { return json({ error: 'JSON invalide' }, 400); }
         const list = (Array.isArray(body.players) ? body.players : []).map(clean).filter(p => p.pseudo).slice(0, 50);
         await env.SPN.put('players', JSON.stringify(list));
-        if (citoKeys(env).length && list.length) {
+        const settings = await getSettings(env);
+        if (settings.citoEnabled && citoKeys(env).length && list.length) {
           const b = await getBoard(env);
           if (b.cups?.length && Date.now() - b.attemptAt > 60000) ctx.waitUntil(refresh(env, list)); // seulement si une cup est déjà connue
         }
         return json({ ok: true, count: list.length });
       }
 
+      if (req.method === 'PUT' && pathname === '/admin/settings') {
+        let body;
+        try { body = await req.json(); } catch { return json({ error: 'JSON invalide' }, 400); }
+        const settings = cleanSettings({ ...(await getSettings(env)), ...(body.settings || body) });
+        await env.SPN.put('settings', JSON.stringify(settings));
+        return json({ ok: true, settings });
+      }
+
       if (req.method === 'POST' && pathname === '/admin/refresh') {
+        const settings = await getSettings(env);
+        if (!settings.citoEnabled) return json({ ok: false, error: 'Appels Cito désactivés : réactive le bouton ON/OFF pour actualiser.', cups: 0 });
         const b = await refresh(env, await getPlayers(env));
         return json({ ok: !b.error, error: b.error, fetchedAt: b.fetchedAt, cups: (b.cups || []).length });
       }
