@@ -2,298 +2,258 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<title>SPN ESPORT – Administration</title>
+<title>SPN ESPORT – Overlay joueur</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;600&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
 <style>
-:root { --navy:#0a1f44; --blue:#1b4fd8; --ice:#eaf0fc; --line:#d3ddf2; --mute:#5e6f94; --ok:#17703a; --bad:#b3261e; }
-* { box-sizing: border-box; }
-[hidden] { display: none !important; }
-body { margin: 0; font: 15px/1.45 'Segoe UI', Arial, sans-serif; color: var(--navy); background: var(--ice); }
-button, input, select { font: inherit; }
-input, select { width: 100%; padding: 8px 9px; border: 1px solid var(--line); background: #fff; color: var(--navy); }
-input:focus, select:focus, button:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
-button { padding: 9px 16px; border: 0; background: var(--blue); color: #fff; font-weight: 600; cursor: pointer; }
-button:hover { background: #1742b8; }
-button.sec { background: #fff; color: var(--blue); box-shadow: inset 0 0 0 1px var(--blue); }
-button.sec:hover { background: var(--ice); }
-button.del { padding: 8px 10px; background: #fff; color: var(--bad); box-shadow: inset 0 0 0 1px var(--line); }
-button:disabled { opacity: .6; cursor: default; }
-label { display: block; margin-bottom: 4px; font-size: 13px; color: var(--mute); }
+:root {
+  --navy: #0a1f44;
+  --blue: #1b4fd8;
+  --ice: #eaf0fc;
+  --line: #d3ddf2;
+  --mute: #5e6f94;
+  --white: #ffffff;
+  --cond: 'Barlow Condensed', 'Arial Narrow', Arial, sans-serif;
+  --shadow: 0 6px 18px rgba(4, 12, 32, .35);
+}
+html, body { margin: 0; background: transparent; overflow: hidden; }
+body { font-family: 'Barlow', Arial, sans-serif; color: var(--navy); }
 
-/* Connexion */
-#login { min-height: 100vh; display: grid; place-items: center; padding: 16px; }
-.lbox { width: 100%; max-width: 380px; background: #fff; padding: 32px 28px; box-shadow: 0 0 0 1px var(--line), 0 12px 32px rgba(10,31,68,.12); border-top: 6px solid var(--blue); }
-.brand { font: 700 30px/1 'Barlow Condensed', 'Arial Narrow', Arial, sans-serif; letter-spacing: .5px; }
-.brand span { color: var(--blue); }
-.lbox p { margin: 8px 0 22px; color: var(--mute); }
-.lbox button { width: 100%; margin-top: 14px; padding: 11px; }
-.lerr { min-height: 22px; margin-top: 10px; color: var(--bad); font-weight: 600; }
+#root { display: flex; align-items: flex-start; gap: var(--gap, 12px); padding: 8px; width: max-content; }
+.slot { display: flex; flex-direction: column; width: var(--w, 540px); animation: in .45s cubic-bezier(.2, .7, .2, 1) both; }
+@keyframes in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 
-/* Administration */
-header { display: flex; align-items: center; gap: 16px; padding: 14px 24px; background: var(--navy); color: #fff; }
-header .brand { font-size: 24px; }
-header .brand span { color: #8fb0ff; }
-header .sub { color: #b9c7e6; flex: 1; }
-header button { background: transparent; box-shadow: inset 0 0 0 1px #5d74a6; }
-main { max-width: 1120px; margin: 24px auto; padding: 0 16px 64px; }
-.box { margin-bottom: 18px; padding: 18px; background: #fff; box-shadow: 0 0 0 1px var(--line); overflow-x: auto; }
-h2 { margin: 0 0 4px; font-size: 17px; }
-.hint { margin: 0 0 14px; font-size: 13px; color: var(--mute); }
+.card { display: flex; align-items: stretch; height: 92px; background: var(--white); box-shadow: var(--shadow); }
 
-.pill { display: flex; gap: 12px; align-items: center; padding: 12px 14px; border-left: 5px solid var(--mute); background: var(--ice); }
-.pill.ok { border-color: var(--ok); } .pill.bad { border-color: var(--bad); } .pill.warn { border-color: #b26a00; }
-.pill div { flex: 1; }
-.pill b { display: block; }
+/* Bloc classement : seul élément coloré, bord droit en biais */
+.rank {
+  flex: none; box-sizing: border-box; width: 150px; margin-right: -18px; padding: 0 34px 0 18px;
+  display: flex; flex-direction: column; justify-content: center;
+  background: var(--blue); color: var(--white);
+  clip-path: polygon(0 0, 100% 0, calc(100% - 18px) 100%, 0 100%);
+}
+.rank .n { font: 700 54px/.95 var(--cond); letter-spacing: .5px; }
+.rank .l { margin-top: 4px; font-size: 13px; font-weight: 600; opacity: .85; white-space: nowrap; }
 
-table { width: 100%; min-width: 1020px; border-collapse: collapse; }
-td:nth-child(3) select { min-width: 118px; }
-td:nth-child(6) select { min-width: 165px; }
-th { padding: 0 6px 6px; text-align: left; font-size: 13px; font-weight: 600; color: var(--mute); }
-td { padding: 4px 6px; vertical-align: middle; }
-td.auto { width: 96px; font-weight: 700; white-space: nowrap; }
-td.auto.none { color: var(--mute); font-weight: 400; }
-.bar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-top: 12px; }
-.dirty { color: #b26a00; font-weight: 600; }
-.msg { min-height: 22px; margin-top: 10px; font-weight: 600; }
-.msg.ok { color: var(--ok); } .msg.bad { color: var(--bad); }
+.info { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 7px; padding: 0 14px 0 32px; }
+.who { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.flag { flex: none; width: 30px; height: 20px; object-fit: cover; box-shadow: 0 0 0 1px var(--line); }
+.flag[hidden], .stat[hidden], .stats[hidden], .tag[hidden] { display: none; }
+.name { font: 700 36px/1 var(--cond); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-.ov { display: grid; grid-template-columns: minmax(0, 600px) minmax(0, 1fr); gap: 16px; align-items: center; padding: 12px 0; border-top: 1px solid var(--line); }
-.ov:first-of-type { border-top: 0; }
-.stage { background: #1b2330; padding: 0; overflow: hidden; }
-.stage iframe { display: block; width: 100%; max-width: 600px; height: 138px; border: 0; }
-.lk { display: flex; gap: 8px; }
-.lk input { font-size: 13px; }
-.who { margin-bottom: 6px; font-weight: 700; }
-@media (max-width: 860px) { .ov { grid-template-columns: 1fr; } }
+.stats { display: flex; align-items: stretch; }
+.stat { display: flex; align-items: baseline; gap: 6px; }
+.stat:not([hidden]) ~ .stat:not([hidden]) { padding-left: 16px; margin-left: 16px; border-left: 1px solid var(--line); }
+.stat span { font-size: 13px; font-weight: 600; color: var(--mute); }
+.stat b { font: 700 23px/1 var(--cond); padding: 1px 4px; margin: -1px -4px; }
+
+.logo { flex: none; align-self: center; height: 58px; margin-right: 16px; }
+
+/* Sans classement (pas de cup ou classement indisponible) : pas de bloc, juste un liseré bleu */
+.norank .card { border-left: 6px solid var(--blue); }
+.norank .rank { display: none; }
+.norank .info { padding-left: 18px; }
+
+/* Mention en petit sous la carte */
+.tag { align-self: flex-start; margin-left: 132px; padding: 3px 14px 4px; font-size: 13px; font-weight: 600; box-shadow: var(--shadow); }
+.norank .tag { margin-left: 6px; }
+.tag.officiel { background: var(--blue); color: var(--white); }
+.tag.academique { background: var(--white); color: var(--navy); }
+
+.chg { animation: chg 1.6s ease-out; }
+@keyframes chg { 0% { background: var(--blue); color: var(--white); } 100% { background: transparent; color: inherit; } }
+
+.help { background: var(--white); color: var(--navy); padding: 14px 18px; font-size: 15px; }
+.help code { background: var(--ice); padding: 1px 5px; }
+
+/* Classement général : un seul panneau avec tous les joueurs triés */
+.board { width: var(--w, 540px); background: var(--white); box-shadow: var(--shadow); animation: in .45s cubic-bezier(.2, .7, .2, 1) both; }
+.board h1 { margin: 0; padding: 14px 18px 12px; background: var(--navy); color: var(--white); font: 700 30px/1 var(--cond); letter-spacing: .5px; }
+.board h1 span { color: #8fb0ff; }
+.brow { display: grid; grid-template-columns: 58px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 10px 16px 10px 0; border-top: 1px solid var(--line); }
+.brow:first-of-type { border-top: 0; }
+.bpos { align-self: stretch; display: grid; place-items: center; background: var(--blue); color: var(--white); font: 700 26px/1 var(--cond); }
+.brow:nth-child(3) .bpos { background: var(--navy); }
+.bwho { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.bname { font: 700 27px/1 var(--cond); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bmeta { font-size: 13px; font-weight: 600; color: var(--mute); white-space: nowrap; }
+.bmeta b { color: var(--navy); font: 700 19px/1 var(--cond); }
+.bempty { padding: 16px 18px; color: var(--mute); font-weight: 600; }
+
+@media (prefers-reduced-motion: reduce) { .slot, .board, .chg { animation: none; } }
 </style>
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700&display=swap" rel="stylesheet">
 </head>
 <body>
-
-<section id="login" hidden>
-  <form class="lbox" id="lform" autocomplete="on">
-    <div class="brand">SPN <span>ESPORT</span></div>
-    <p>Administration des overlays joueurs</p>
-    <label for="code">Code d’accès</label>
-    <input id="code" type="password" autocomplete="current-password" required autofocus>
-    <button id="lbtn" type="submit">Entrer</button>
-    <div class="lerr" id="lerr" role="alert"></div>
-  </form>
-</section>
-
-<div id="app" hidden>
-  <header>
-    <div class="brand">SPN <span>ESPORT</span></div>
-    <div class="sub">Overlays joueurs</div>
-    <button id="logout" type="button">Se déconnecter</button>
-  </header>
-  <main>
-    <section class="box">
-      <h2>Classement en direct</h2>
-      <p class="hint">Le rang est cherché avec le pseudo Epic dans les cups en cours. Sans cup ou sans réponse de Cito, aucun rang n’apparaît sur l’overlay (sauf rang manuel).</p>
-      <div class="pill" id="cito">
-        <div><b id="citoT"></b><span id="citoD"></span></div>
-        <button class="sec" id="refresh" type="button">Actualiser</button>
-      </div>
-    </section>
-
-    <section class="box">
-      <h2>Joueurs</h2>
-      <p class="hint">« Pseudo affiché » est écrit sur l’overlay ; « Pseudo Epic » sert au classement (vide = même pseudo). Le rang manuel remplace le rang automatique.</p>
-      <table>
-        <thead><tr><th>Pseudo affiché</th><th>Pseudo Epic</th><th>Pays</th><th>PR</th><th>Division</th><th>Mention</th><th>Rang cup (auto)</th><th>Rang manuel</th><th></th></tr></thead>
-        <tbody id="rows"></tbody>
-      </table>
-      <div class="bar">
-        <button class="sec" id="add" type="button">Ajouter un joueur</button>
-        <button id="save" type="button">Enregistrer</button>
-        <span class="dirty" id="dirty" hidden>Modifications non enregistrées</span>
-      </div>
-      <div class="msg" id="msg" role="status"></div>
-    </section>
-
-    <section class="box">
-      <h2>Overlays pour OBS</h2>
-      <p class="hint">Source « Navigateur » dans OBS : colle le lien, largeur 560, hauteur 140 (ajoute 552 de largeur par carte pour le lien « Tous »). Les liens reflètent les joueurs enregistrés.</p>
-      <div id="links"></div>
-    </section>
-  </main>
-</div>
+<div id="root"></div>
 
 <script>
-const $ = s => document.querySelector(s);
-const COUNTRIES = [['dz','Algérie'],['de','Allemagne'],['ar','Argentine'],['au','Australie'],['at','Autriche'],['be','Belgique'],['br','Brésil'],['cm','Cameroun'],['ca','Canada'],['cl','Chili'],['co','Colombie'],['kr','Corée du Sud'],['ci','Côte d’Ivoire'],['dk','Danemark'],['es','Espagne'],['us','États-Unis'],['fi','Finlande'],['fr','France'],['gr','Grèce'],['ie','Irlande'],['it','Italie'],['jp','Japon'],['lu','Luxembourg'],['ma','Maroc'],['mx','Mexique'],['no','Norvège'],['nl','Pays-Bas'],['pl','Pologne'],['pt','Portugal'],['ro','Roumanie'],['gb','Royaume-Uni'],['sn','Sénégal'],['se','Suède'],['ch','Suisse'],['cz','Tchéquie'],['tn','Tunisie'],['tr','Turquie']]
-  .sort((a, b) => a[1].localeCompare(b[1], 'fr'));
-const COUNTRY_OPTS = '<option value="">–</option>' + COUNTRIES.map(c => `<option value="${c[0]}">${c[1]}</option>`).join('');
+/*
+  Source navigateur OBS :
+    overlay.html?p=Pseudo1                  une carte
+    overlay.html?p=Pseudo1,Pseudo2,Pseudo3  plusieurs cartes côte à côte
+    overlay.html?classement=1                classement général de tous les joueurs
+  Options :
+    &refresh=20    secondes entre deux mises à jour (minimum 5)
+    &w=540         largeur d'une carte en pixels
+    &gap=12        espace entre les cartes en pixels
+    &data=URL      autre source de données (par défaut : /players sur le même site)
+*/
+const q = new URLSearchParams(location.search);
+const names = (q.get('p') || '').split(',').map(s => s.trim()).filter(Boolean);
+const boardMode = ['1', 'general', 'board'].includes((q.get('classement') || '').toLowerCase());
+const dataUrl = q.get('data') || '/players';
+const every = Math.max(5, Number(q.get('refresh')) || 20) * 1000;
+if (q.get('w')) document.documentElement.style.setProperty('--w', parseInt(q.get('w'), 10) + 'px');
+if (q.get('gap')) document.documentElement.style.setProperty('--gap', parseInt(q.get('gap'), 10) + 'px');
+
+const root = document.getElementById('root');
 const norm = s => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+const has = v => v !== null && v !== undefined && v !== '';
+const num = v => Number.isFinite(+v) ? (+v).toLocaleString('fr-FR') : String(v);
+const STATUTS = { officiel: 'Joueur Officiel', academique: 'Joueur Académique' };
 
-let pw = '';
-let dirty = false;
-
-function show(view) { $('#login').hidden = view !== 'login'; $('#app').hidden = view !== 'app'; if (view === 'login') $('#code').focus(); }
-function setDirty(v) { dirty = v; $('#dirty').hidden = !v; }
-function msg(text, bad) { const m = $('#msg'); m.textContent = text; m.className = 'msg ' + (text ? (bad ? 'bad' : 'ok') : ''); }
-
-async function call(path, method = 'GET', body, code = pw) {
-  const r = await fetch(path, {
-    method,
-    headers: { authorization: 'Bearer ' + code, 'content-type': 'application/json' },
-    body: body ? JSON.stringify(body) : undefined,
-  });
-  const j = await r.json().catch(() => ({}));
-  if (r.status === 401) { const e = new Error('Code incorrect'); e.auth = true; throw e; }
-  if (!r.ok) throw new Error(j.error || 'Erreur ' + r.status);
-  return j;
+function make(name) {
+  const el = document.createElement('div');
+  el.className = 'slot norank';
+  el.innerHTML =
+    '<div class="card">' +
+      '<div class="rank"><div class="n" data-k="rang"></div><div class="l">Classement cup</div></div>' +
+      '<div class="info">' +
+        '<div class="who"><img class="flag" alt="" hidden><div class="name"></div></div>' +
+        '<div class="stats" hidden>' +
+          '<div class="stat" hidden><span>PR</span><b data-k="pr"></b></div>' +
+          '<div class="stat" hidden><span>Division</span><b data-k="division"></b></div>' +
+        '</div>' +
+      '</div>' +
+      '<img class="logo" src="/logo.png" alt="" onerror="this.remove()">' +
+    '</div>' +
+    '<div class="tag" hidden></div>';
+  el.querySelector('.name').textContent = name;
+  el.querySelector('.flag').addEventListener('error', e => { e.target.hidden = true; });
+  return el;
 }
 
-/* ---------- Connexion ---------- */
-
-function logout(note) {
-  pw = ''; sessionStorage.removeItem('spn_pw'); setDirty(false);
-  $('#code').value = ''; $('#lerr').textContent = note || '';
-  show('login');
-}
-
-async function enter(code) {
-  const j = await call('/admin/players', 'GET', null, code);
-  pw = code; sessionStorage.setItem('spn_pw', code);
-  show('app'); render(j);
-}
-
-$('#lform').addEventListener('submit', async e => {
-  e.preventDefault();
-  const btn = $('#lbtn'); btn.disabled = true; $('#lerr').textContent = '';
-  try { await enter($('#code').value); }
-  catch (err) { $('#lerr').textContent = err.auth ? 'Code incorrect.' : 'Impossible de joindre le serveur. Réessaie dans un instant.'; $('#code').select(); }
-  finally { btn.disabled = false; }
-});
-$('#logout').onclick = () => { if (!dirty || confirm('Des modifications ne sont pas enregistrées. Quitter quand même ?')) logout(); };
-window.addEventListener('beforeunload', e => { if (dirty) { e.preventDefault(); e.returnValue = ''; } });
-
-/* ---------- Affichage ---------- */
-
-const hhmm = t => new Date(t).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
-
-function renderStatus(j) {
-  const box = $('#cito'); let cls = '', t, d = '';
-  if (!j.citoConfigured) { t = 'Classement automatique non configuré'; d = 'Seuls les rangs manuels s’affichent sur l’overlay.'; }
-  else if (j.error) { cls = 'bad'; t = 'Classement en direct indisponible'; d = j.error + (j.fetchedAt ? ' – dernière mise à jour réussie à ' + hhmm(j.fetchedAt) + '. Sans succès pendant ' + j.staleMinutes + ' min, les rangs automatiques sont masqués.' : ' – aucun rang automatique n’est affiché.'); }
-  else if (!j.fetchedAt) { cls = 'warn'; t = 'Pas encore de mise à jour'; d = 'Clique sur « Actualiser » pour interroger Cito.'; }
-  else if (!j.cups.length) { t = 'Aucune cup en cours'; d = 'Aucun rang automatique n’est affiché (vérifié à ' + hhmm(j.fetchedAt) + ').'; }
-  else if (!j.live) { cls = 'warn'; t = 'Classement ancien'; d = 'Dernière mise à jour à ' + hhmm(j.fetchedAt) + '. Clique sur « Actualiser ».'; }
-  else { cls = 'ok'; t = j.cups.length + ' cup' + (j.cups.length > 1 ? 's' : '') + ' en cours'; d = j.cups.map(c => c.name).join(', ') + ' – mis à jour à ' + hhmm(j.fetchedAt); }
-  box.className = 'pill ' + cls; $('#citoT').textContent = t; $('#citoD').textContent = d;
-}
-
-function addRow(p = {}) {
-  const tr = document.createElement('tr');
-  tr.innerHTML =
-    '<td><input data-f="pseudo" maxlength="32" aria-label="Pseudo affiché"></td>' +
-    '<td><input data-f="epic" maxlength="32" placeholder="= affiché" aria-label="Pseudo Epic"></td>' +
-    '<td><select data-f="pays" aria-label="Pays">' + COUNTRY_OPTS + '</select></td>' +
-    '<td><input data-f="pr" type="number" min="0" aria-label="PR"></td>' +
-    '<td><input data-f="division" maxlength="16" aria-label="Division"></td>' +
-    '<td><select data-f="statut" aria-label="Mention sous l’overlay"><option value="">Aucune</option><option value="officiel">Joueur Officiel</option><option value="academique">Joueur Académique</option></select></td>' +
-    '<td class="auto none" data-f="auto">Aucun</td>' +
-    '<td><input data-f="rangManuel" type="number" min="1" placeholder="auto" aria-label="Rang manuel"></td>' +
-    '<td><button class="del" type="button" title="Retirer ce joueur" aria-label="Retirer ce joueur">✕</button></td>';
-  const set = (f, v) => { if (v !== null && v !== undefined) tr.querySelector(`[data-f="${f}"]`).value = v; };
-  ['pseudo', 'epic', 'pays', 'pr', 'division', 'statut', 'rangManuel'].forEach(f => set(f, p[f]));
-  const au = tr.querySelector('[data-f="auto"]');
-  if (p.rangAuto) { au.textContent = '#' + p.rangAuto; au.title = p.cupAuto || ''; au.classList.remove('none'); }
-  else au.title = 'Aucune cup en cours trouvée pour ce joueur';
-  tr.querySelector('.del').onclick = () => { tr.remove(); setDirty(true); };
-  tr.addEventListener('input', () => setDirty(true));
-  $('#rows').appendChild(tr);
-  return tr;
-}
-
-function collect() {
-  return [...$('#rows').children].map(tr => {
-    const g = f => tr.querySelector(`[data-f="${f}"]`).value;
-    return { pseudo: g('pseudo').trim(), epic: g('epic').trim(), pays: g('pays'), pr: g('pr'), division: g('division').trim(), statut: g('statut'), rangManuel: g('rangManuel') };
-  }).filter(p => p.pseudo);
-}
-
-function renderLinks(players) {
-  const box = $('#links'); box.textContent = '';
-  if (!players.length) { box.innerHTML = '<p class="hint">Enregistre au moins un joueur pour obtenir les liens.</p>'; return; }
-  const row = (label, list, preview) => {
-    const url = location.origin + '/overlay?p=' + list.map(encodeURIComponent).join(',');
-    const d = document.createElement('div'); d.className = 'ov';
-    const left = document.createElement('div');
-    if (preview) {
-      left.className = 'stage';
-      const f = document.createElement('iframe'); f.src = url + '&refresh=10'; f.title = 'Aperçu de ' + label; f.loading = 'lazy';
-      left.appendChild(f);
-    }
-    const right = document.createElement('div');
-    const w = document.createElement('div'); w.className = 'who'; w.textContent = label;
-    const lk = document.createElement('div'); lk.className = 'lk';
-    const i = document.createElement('input'); i.readOnly = true; i.value = url; i.setAttribute('aria-label', 'Lien OBS de ' + label);
-    const c = document.createElement('button'); c.className = 'sec'; c.type = 'button'; c.textContent = 'Copier';
-    c.onclick = async () => { try { await navigator.clipboard.writeText(url); } catch { i.select(); document.execCommand('copy'); } c.textContent = 'Copié'; setTimeout(() => c.textContent = 'Copier', 1500); };
-    lk.append(i, c); right.append(w, lk);
-    if (preview) d.append(left);
-    d.append(right);
-    if (!preview) d.style.gridTemplateColumns = '1fr';
-    box.appendChild(d);
-  };
-  players.forEach(p => row(p.pseudo, [p.pseudo], true));
-  if (players.length > 1) row('Tous les joueurs côte à côte', players.map(p => p.pseudo), false);
-}
-
-function render(j) {
-  renderStatus(j);
-  $('#rows').textContent = '';
-  (j.players.length ? j.players : [{}]).forEach(addRow);
-  renderLinks(j.players);
-  setDirty(false);
-}
-
-async function reload() { render(await call('/admin/players')); }
-function fail(e) { if (e.auth) logout('Session expirée, entre à nouveau le code.'); else msg(e.message, true); }
-
-/* ---------- Actions ---------- */
-
-$('#add').onclick = () => { addRow().querySelector('[data-f="pseudo"]').focus(); setDirty(true); };
-
-$('#save').onclick = async () => {
-  const list = collect();
-  const seen = new Set();
-  for (const p of list) {
-    const k = norm(p.pseudo);
-    if (seen.has(k)) return msg('Le pseudo affiché « ' + p.pseudo + ' » est en double : chaque joueur doit avoir un pseudo affiché unique.', true);
-    seen.add(k);
+function setText(node, txt) {
+  if (node.textContent === txt) return;
+  const seen = node.dataset.seen;
+  node.textContent = txt;
+  node.dataset.seen = txt ? '1' : '';
+  if (seen && txt) {
+    node.classList.remove('chg');
+    void node.offsetWidth;
+    node.classList.add('chg');
   }
-  const btn = $('#save'); btn.disabled = true; msg('');
-  try {
-    await call('/admin/players', 'PUT', { players: list });
-    await reload();
-    msg('Enregistré. Les overlays se mettent à jour sous 20 secondes.');
-  } catch (e) { fail(e); } finally { btn.disabled = false; }
-};
+}
 
-$('#refresh').onclick = async () => {
-  const btn = $('#refresh'); btn.disabled = true; btn.textContent = 'Actualisation…'; msg('');
-  try {
-    if (dirty) msg('Pense à enregistrer tes modifications : l’actualisation utilise les joueurs enregistrés.', true);
-    const keep = collect(), wasDirty = dirty;
-    await call('/admin/refresh', 'POST');
-    const j = await call('/admin/players');
-    renderStatus(j);
-    if (!wasDirty) render(j); else { renderLinks(j.players); }
-    void keep;
-  } catch (e) { fail(e); } finally { btn.disabled = false; btn.textContent = 'Actualiser'; }
-};
+function update(el, p) {
+  const k = key => el.querySelector(`[data-k="${key}"]`);
+  // classement : uniquement s'il existe vraiment (jamais de tiret)
+  const hasRank = has(p.rang) && Number.isFinite(+p.rang);
+  el.classList.toggle('norank', !hasRank);
+  setText(k('rang'), hasRank ? '#' + p.rang : '');
+  k('rang').style.fontSize = hasRank && String(p.rang).length >= 3 ? '42px' : '';
+  // PR et division : masqués s'ils sont vides
+  for (const f of ['pr', 'division']) {
+    const on = has(p[f]);
+    k(f).parentElement.hidden = !on;
+    setText(k(f), on ? num(p[f]) : '');
+  }
+  el.querySelector('.stats').hidden = !has(p.pr) && !has(p.division);
+  // drapeau
+  const flag = el.querySelector('.flag');
+  const code = String(p.pays || '').toLowerCase().trim();
+  if (/^[a-z]{2}(-[a-z]{2,3})?$/.test(code)) {
+    const src = 'https://flagcdn.com/w80/' + code + '.png';
+    if (flag.getAttribute('src') !== src) { flag.hidden = false; flag.src = src; }
+  } else {
+    flag.hidden = true;
+  }
+  // mention sous la carte
+  const tag = el.querySelector('.tag');
+  const label = STATUTS[p.statut];
+  tag.hidden = !label;
+  tag.className = 'tag' + (label ? ' ' + p.statut : '');
+  tag.textContent = label || '';
+}
 
-/* ---------- Démarrage : reprise de session sinon écran de connexion ---------- */
-(async () => {
-  const saved = sessionStorage.getItem('spn_pw');
-  if (!saved) return show('login');
-  try { await enter(saved); } catch (e) { logout(e.auth ? '' : 'Impossible de joindre le serveur.'); }
-})();
+/* ---------- Classement général ---------- */
+// Tri : rang cup croissant d'abord (sans rang = à la fin), puis PR décroissant.
+function renderBoard(list) {
+  const sorted = [...list].sort((a, b) => {
+    const ra = has(a.rang) ? +a.rang : Infinity, rb = has(b.rang) ? +b.rang : Infinity;
+    if (ra !== rb) return ra - rb;
+    return (+b.pr || 0) - (+a.pr || 0) || String(a.pseudo).localeCompare(String(b.pseudo), 'fr');
+  });
+  root.textContent = '';
+  const board = document.createElement('div');
+  board.className = 'board';
+  const h = document.createElement('h1');
+  h.innerHTML = 'SPN <span>ESPORT</span> — CLASSEMENT GÉNÉRAL';
+  board.appendChild(h);
+  if (!sorted.length) {
+    const e = document.createElement('div');
+    e.className = 'bempty'; e.textContent = 'Aucun joueur enregistré.';
+    board.appendChild(e);
+  }
+  sorted.forEach((p, i) => {
+    const row = document.createElement('div');
+    row.className = 'brow';
+    const pos = document.createElement('div');
+    pos.className = 'bpos'; pos.textContent = i + 1;
+    const who = document.createElement('div');
+    who.className = 'bwho';
+    const code = String(p.pays || '').toLowerCase().trim();
+    if (/^[a-z]{2}(-[a-z]{2,3})?$/.test(code)) {
+      const f = document.createElement('img');
+      f.className = 'flag'; f.alt = ''; f.src = 'https://flagcdn.com/w80/' + code + '.png';
+      f.addEventListener('error', () => f.remove());
+      who.appendChild(f);
+    }
+    const name = document.createElement('div');
+    name.className = 'bname'; name.textContent = p.pseudo || '';
+    who.appendChild(name);
+    const meta = document.createElement('div');
+    meta.className = 'bmeta';
+    const bits = [];
+    if (has(p.rang)) bits.push('Cup <b>#' + p.rang + '</b>');
+    if (has(p.pr)) bits.push('PR <b>' + num(p.pr) + '</b>');
+    if (has(p.division)) bits.push('Div. <b>' + num(p.division) + '</b>');
+    if (STATUTS[p.statut]) bits.push(STATUTS[p.statut]);
+    meta.innerHTML = bits.join(' &nbsp;·&nbsp; ');
+    row.append(pos, who, meta);
+    board.appendChild(row);
+  });
+  root.appendChild(board);
+}
+
+const cards = new Map();
+if (boardMode) {
+  renderBoard([]);
+} else if (!names.length) {
+  root.innerHTML = '<div class="help">Ajoute <code>?p=Pseudo</code> à l’adresse, par exemple <code>/overlay?p=Pseudo1,Pseudo2</code>.</div>';
+} else {
+  names.forEach(n => { const el = make(n); cards.set(n, el); root.appendChild(el); });
+}
+
+async function load() {
+  try {
+    const sep = dataUrl.includes('?') ? '&' : '?';
+    const r = await fetch(dataUrl + sep + 't=' + Date.now(), { cache: 'no-store' });
+    if (!r.ok) return;
+    const j = await r.json();
+    const list = Array.isArray(j) ? j : (j.players || []);
+    if (boardMode) { renderBoard(list); return; }
+    cards.forEach((el, name) => {
+      const p = list.find(x => norm(x.pseudo) === norm(name));
+      update(el, p || {});
+    });
+  } catch (e) { /* erreur réseau : on garde ce qui est affiché */ }
+}
+
+if (boardMode || cards.size) { load(); setInterval(load, every); }
 </script>
 </body>
 </html>
