@@ -106,7 +106,8 @@ const q = new URLSearchParams(location.search);
 const names = (q.get('p') || '').split(',').map(s => s.trim()).filter(Boolean);
 const boardMode = ['1', 'general', 'board'].includes((q.get('classement') || '').toLowerCase());
 const dataUrl = q.get('data') || '/players';
-const every = Math.max(5, Number(q.get('refresh')) || 20) * 1000;
+let every = Math.max(5, Number(q.get('refresh')) || 20) * 1000;
+let SETTINGS = {}; // paramètres venus de /players (écrou dans l'admin)
 if (q.get('w')) document.documentElement.style.setProperty('--w', parseInt(q.get('w'), 10) + 'px');
 if (q.get('gap')) document.documentElement.style.setProperty('--gap', parseInt(q.get('gap'), 10) + 'px');
 
@@ -150,6 +151,8 @@ function setText(node, txt) {
 }
 
 function update(el, p) {
+  if (SETTINGS.showFlag === false) p = { ...p, pays: '' };
+  if (SETTINGS.showStatut === false) p = { ...p, statut: '' };
   const k = key => el.querySelector(`[data-k="${key}"]`);
   // classement : uniquement s'il existe vraiment (jamais de tiret)
   const hasRank = has(p.rang) && Number.isFinite(+p.rang);
@@ -158,6 +161,7 @@ function update(el, p) {
   k('rang').style.fontSize = hasRank && String(p.rang).length >= 3 ? '42px' : '';
   // PR et division : masqués s'ils sont vides
   for (const f of ['pr', 'division']) {
+    if ((f === 'pr' && SETTINGS.showPr === false) || (f === 'division' && SETTINGS.showDivision === false)) p = { ...p, [f]: '' };
     const on = has(p[f]);
     k(f).parentElement.hidden = !on;
     setText(k(f), on ? num(p[f]) : '');
@@ -184,10 +188,12 @@ function update(el, p) {
 // Seuls les joueurs ayant un rang dans la cup en cours sont affichés,
 // triés par rang de cup. Sans cup : panneau vide avec l'explication.
 function renderBoard(list, cups) {
+  const st = SETTINGS;
   const ranked = list
     .map(p => ({ ...p, rangCup: has(p.rangCup) ? +p.rangCup : (has(p.rang) ? +p.rang : null) }))
-    .filter(p => p.rangCup !== null && Number.isFinite(p.rangCup))
-    .sort((a, b) => a.rangCup - b.rangCup || (+b.pr || 0) - (+a.pr || 0));
+    .filter(p => (p.rangCup !== null && Number.isFinite(p.rangCup)) || st.showUnranked)
+    .sort((a, b) => (a.rangCup ?? 1e9) - (b.rangCup ?? 1e9) || (+b.pr || 0) - (+a.pr || 0))
+    .slice(0, st.boardMaxPlayers || 20);
   root.textContent = '';
   const board = document.createElement('div');
   board.className = 'board';
@@ -211,11 +217,11 @@ function renderBoard(list, cups) {
     const row = document.createElement('div');
     row.className = 'brow';
     const pos = document.createElement('div');
-    pos.className = 'bpos'; pos.textContent = '#' + p.rangCup;
+    pos.className = 'bpos'; pos.textContent = p.rangCup ? '#' + p.rangCup : '—';
     pos.style.fontSize = String(p.rangCup).length >= 3 ? '20px' : '';
     const who = document.createElement('div');
     who.className = 'bwho';
-    const code = String(p.pays || '').toLowerCase().trim();
+    const code = st.showFlag === false ? '' : String(p.pays || '').toLowerCase().trim();
     if (/^[a-z]{2}(-[a-z]{2,3})?$/.test(code)) {
       const f = document.createElement('img');
       f.className = 'flag'; f.alt = ''; f.src = 'https://flagcdn.com/w80/' + code + '.png';
@@ -228,9 +234,9 @@ function renderBoard(list, cups) {
     const meta = document.createElement('div');
     meta.className = 'bmeta';
     const bits = [];
-    if (has(p.pr)) bits.push('PR <b>' + num(p.pr) + '</b>');
-    if (has(p.division)) bits.push('Div. <b>' + num(p.division) + '</b>');
-    if (STATUTS[p.statut]) bits.push(STATUTS[p.statut]);
+    if (st.showPr !== false && has(p.pr)) bits.push('PR <b>' + num(p.pr) + '</b>');
+    if (st.showDivision !== false && has(p.division)) bits.push('Div. <b>' + num(p.division) + '</b>');
+    if (st.showStatut !== false && STATUTS[p.statut]) bits.push(STATUTS[p.statut]);
     meta.innerHTML = bits.join(' &nbsp;·&nbsp; ');
     row.append(pos, who, meta);
     board.appendChild(row);
@@ -254,6 +260,9 @@ async function load() {
     if (!r.ok) return;
     const j = await r.json();
     const list = Array.isArray(j) ? j : (j.players || []);
+    SETTINGS = j.settings || {};
+    if (!q.get('w') && SETTINGS.boardWidth) document.documentElement.style.setProperty('--w', SETTINGS.boardWidth + 'px');
+    if (!q.get('refresh') && SETTINGS.overlayRefreshSec) { every = Math.max(5, SETTINGS.overlayRefreshSec) * 1000; restartTimer(); }
     if (boardMode) { renderBoard(list, j.cups || []); return; }
     cards.forEach((el, name) => {
       const p = list.find(x => norm(x.pseudo) === norm(name));
@@ -262,7 +271,9 @@ async function load() {
   } catch (e) { /* erreur réseau : on garde ce qui est affiché */ }
 }
 
-if (boardMode || cards.size) { load(); setInterval(load, every); }
+let timer = null;
+function restartTimer() { if (timer) { clearInterval(timer); timer = setInterval(load, every); } }
+if (boardMode || cards.size) { load(); timer = setInterval(load, every); }
 </script>
 </body>
 </html>
