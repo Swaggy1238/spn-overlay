@@ -10,29 +10,29 @@
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;600&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
 <style>
 :root {
-  --navy: #0a1f44;
-  --blue: #1b4fd8;
-  --ice: #eaf0fc;
-  --line: #d3ddf2;
-  --mute: #5e6f94;
+  --navy: #041a3d;
+  --blue: #0096ff;
+  --ice: #0a2a5e;
+  --line: rgba(120,190,255,.28);
+  --mute: #a9c8ee;
   --white: #ffffff;
   --cond: 'Barlow Condensed', 'Arial Narrow', Arial, sans-serif;
-  --shadow: 0 6px 18px rgba(4, 12, 32, .35);
+  --shadow: 0 10px 28px rgba(0,10,40,.55);
 }
 html, body { margin: 0; background: transparent; overflow: hidden; }
-body { font-family: 'Barlow', Arial, sans-serif; color: var(--navy); }
+body { font-family: 'Barlow', Arial, sans-serif; color: var(--white); }
 
 #root { display: flex; align-items: flex-start; gap: var(--gap, 12px); padding: 8px; width: max-content; }
 .slot { display: flex; flex-direction: column; width: var(--w, 540px); animation: in .45s cubic-bezier(.2, .7, .2, 1) both; }
 @keyframes in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 
-.card { display: flex; align-items: stretch; height: 92px; background: var(--white); box-shadow: var(--shadow); }
+.card { display: flex; align-items: stretch; height: 92px; background: linear-gradient(120deg,#06245c,#041a3d 60%); border:1px solid var(--line); border-radius:14px; overflow:hidden; box-shadow: var(--shadow); }
 
 /* Bloc classement : seul élément coloré, bord droit en biais */
 .rank {
   flex: none; box-sizing: border-box; width: 150px; margin-right: -18px; padding: 0 34px 0 18px;
   display: flex; flex-direction: column; justify-content: center;
-  background: var(--blue); color: var(--white);
+  background: linear-gradient(150deg,#00c2ff,#0066ff); color: var(--white);
   clip-path: polygon(0 0, 100% 0, calc(100% - 18px) 100%, 0 100%);
 }
 .rank .n { font: 700 54px/.95 var(--cond); letter-spacing: .5px; }
@@ -61,27 +61,28 @@ body { font-family: 'Barlow', Arial, sans-serif; color: var(--navy); }
 .tag { align-self: flex-start; margin-left: 132px; padding: 3px 14px 4px; font-size: 13px; font-weight: 600; box-shadow: var(--shadow); }
 .norank .tag { margin-left: 6px; }
 .tag.officiel { background: var(--blue); color: var(--white); }
-.tag.academique { background: var(--white); color: var(--navy); }
+.tag.academique { background: #eaf6ff; color: var(--navy); }
 
 .chg { animation: chg 1.6s ease-out; }
 @keyframes chg { 0% { background: var(--blue); color: var(--white); } 100% { background: transparent; color: inherit; } }
 
-.help { background: var(--white); color: var(--navy); padding: 14px 18px; font-size: 15px; }
+.help { background: #06245c; color: var(--white); border-radius:12px; padding: 14px 18px; font-size: 15px; }
 .help code { background: var(--ice); padding: 1px 5px; }
 
 /* Classement cup : un seul panneau avec les joueurs classés dans la cup en cours */
-.board { width: var(--w, 540px); background: var(--white); box-shadow: var(--shadow); animation: in .45s cubic-bezier(.2, .7, .2, 1) both; }
-.board h1 { margin: 0; padding: 14px 18px 12px; background: var(--navy); color: var(--white); font: 700 30px/1 var(--cond); letter-spacing: .5px; }
-.board h1 span { color: #8fb0ff; }
-.board .sub { padding: 8px 18px; background: var(--ice); color: var(--mute); font-size: 13px; font-weight: 600; }
+.board { width: var(--w, 540px); background: linear-gradient(165deg,#072a66,#041a3d 55%); border:1px solid var(--line); border-radius:16px; overflow:hidden; box-shadow: var(--shadow); animation: in .45s cubic-bezier(.2, .7, .2, 1) both; }
+.board h1 { margin: 0; padding: 10px 16px; background: rgba(0,20,60,.55); color: var(--white); font: 700 30px/1 var(--cond); letter-spacing: .5px; display:flex; align-items:center; gap:12px; }
+.board h1 img { height:52px; width:auto; filter: drop-shadow(0 4px 10px rgba(0,150,255,.45)); }
+.board h1 span { color: #38c8ff; }
+.board .sub { padding: 8px 18px; background: rgba(0,150,255,.14); color: #cfe9ff; font-size: 13px; font-weight: 600; }
 .brow { display: grid; grid-template-columns: 58px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 10px 16px 10px 0; border-top: 1px solid var(--line); }
 .brow:first-of-type { border-top: 0; }
-.bpos { align-self: stretch; display: grid; place-items: center; background: var(--blue); color: var(--white); font: 700 26px/1 var(--cond); }
-.brow:nth-child(3) .bpos { background: var(--navy); }
+.bpos { align-self: stretch; display: grid; place-items: center; background: linear-gradient(150deg,#00c2ff,#0066ff); border-radius:0 10px 10px 0; color: var(--white); font: 700 26px/1 var(--cond); }
+.brow:nth-child(3) .bpos { background: linear-gradient(150deg,#ffd34d,#ff9d00); color:#3a2400; }
 .bwho { display: flex; align-items: center; gap: 10px; min-width: 0; }
 .bname { font: 700 27px/1 var(--cond); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .bmeta { font-size: 13px; font-weight: 600; color: var(--mute); white-space: nowrap; }
-.bmeta b { color: var(--navy); font: 700 19px/1 var(--cond); }
+.bmeta b { color: #fff; font: 700 19px/1 var(--cond); }
 .bempty { padding: 16px 18px; color: var(--mute); font-weight: 600; }
 
 @media (prefers-reduced-motion: reduce) { .slot, .board, .chg { animation: none; } }
@@ -130,7 +131,7 @@ function make(name) {
           '<div class="stat" hidden><span>Division</span><b data-k="division"></b></div>' +
         '</div>' +
       '</div>' +
-      '<img class="logo" src="/logo.png" alt="" onerror="this.remove()">' +
+      '<img class="logo" src="/logo.png" alt="" onerror="if(!this.dataset.j){this.dataset.j=1;this.src='/logo.jpg'}else this.remove()">' +
     '</div>' +
     '<div class="tag" hidden></div>';
   el.querySelector('.name').textContent = name;
@@ -198,7 +199,7 @@ function renderBoard(list, cups) {
   const board = document.createElement('div');
   board.className = 'board';
   const h = document.createElement('h1');
-  h.innerHTML = 'SPN <span>ESPORT</span> — CLASSEMENT CUP';
+  h.innerHTML = '<img src="/logo.png" alt="" onerror="if(!this.dataset.j){this.dataset.j=1;this.src='/logo.jpg'}else this.remove()">CLASSEMENT <span>CUP</span>';
   board.appendChild(h);
   const cupNames = [...new Set([...(cups || []), ...ranked.map(p => p.cup).filter(Boolean)])];
   if (cupNames.length) {
