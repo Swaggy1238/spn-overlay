@@ -8,7 +8,9 @@
 //    POST /admin/refresh    mot de passe -> force la mise à jour des classements Cito
 //    PUT  /admin/settings   mot de passe -> enregistre les paramètres (écrou dans l'admin)
 //
-// Le rang est cherché avec le pseudo Epic du joueur dans toutes les cups en cours
+// Le rang est cherché avec l'Epic ID du joueur (stable même si le pseudo
+// change, pseudo mis à jour automatiquement) ou, à défaut, son pseudo Epic,
+// dans toutes les cups en cours
 // (si le joueur est dans plusieurs, la plus récente est retenue). Sans cup en cours,
 // ou si Cito ne répond plus depuis trop longtemps, aucun rang automatique n'est envoyé.
 
@@ -142,9 +144,28 @@ function isActive(t, now) {
 
 const matches = (names, w) => names.some(x => x === w || (w.length >= 3 && x.includes(w)));
 
+// Identité stable d'un joueur : l'Epic ID ne change jamais, même si le pseudo
+// change. On récupère les paires (Epic ID, pseudo actuel) dans les lignes Cito.
+const cleanId = v => { const s = String(v ?? '').trim().toLowerCase(); return /^[a-z0-9-]{8,64}$/.test(s) ? s : ''; };
+function membersOf(e) {
+  const out = [];
+  const add = (id, name) => { id = cleanId(id); name = String(name ?? '').trim(); if (id || name) out.push({ id, name }); };
+  for (const k of ['teamMembers', 'players', 'members', 'roster', 'team_members']) {
+    if (Array.isArray(e[k])) e[k].forEach(m => { if (m && typeof m === 'object') add(m.accountId ?? m.epicAccountId ?? m.account_id ?? m.epic_account_id ?? m.id, m.displayName ?? m.name ?? m.username ?? m.epicName); });
+  }
+  add(e.accountId ?? e.epicAccountId ?? e.account_id ?? e.epic_account_id, e.displayName ?? e.name ?? e.player ?? e.username ?? e.epicName);
+  const ids = e.teamAccountIds ?? e.team_account_ids;
+  if (Array.isArray(ids)) {
+    const parts = String(e.displayName ?? e.team ?? e.teamName ?? '').split('/').map(s => s.trim());
+    ids.forEach((id, i) => add(id, parts[i] || ''));
+  }
+  return out;
+}
+
 // On ne garde que les lignes des joueurs enregistrés : le stockage reste minuscule.
 async function buildCups(env, players, settings) {
   const wanted = players.map(p => norm(p.epic || p.pseudo)).filter(Boolean);
+  const wantedIds = new Set(players.map(p => cleanId(p.epicId)).filter(Boolean));
   const now = Date.now();
   const size = settings.pageSize, maxPages = settings.maxPages;
   const active = pickList(await cito(env, CITO.tournaments, { limit: 50 })).filter(t => isActive(t, now)).slice(0, settings.maxCups);
@@ -162,7 +183,9 @@ async function buildCups(env, players, settings) {
         for (const e of pickList(j)) {
           pos++; total++;
           const n = namesOf(e);
-          if (wanted.some(w => matches(n, w))) entries.push({ r: Number(e.rank ?? e.position ?? e.placement ?? e.place) || pos, n });
+          const m = membersOf(e);
+          if (m.some(x => x.id && wantedIds.has(x.id)) || wanted.some(w => matches(n, w)))
+            entries.push({ r: Number(e.rank ?? e.position ?? e.placement ?? e.place) || pos, n, m });
         }
       }
       cups.push({ id: String(id), name: String(t.name ?? t.title ?? id), start: startOf(t), total, entries });
@@ -182,7 +205,9 @@ function refresh(env, players) {
     if (!citoKeys(env).length) return { ...old, error: 'Aucune clé Cito configurée' };
     let b;
     try {
-      b = { cups: await buildCups(env, players, settings), fetchedAt: Date.now(), attemptAt: Date.now(), error: null };
+      const cups = await buildCups(env, players, settings);
+      await applyIdentity(env, cups);
+      b = { cups, fetchedAt: Date.now(), attemptAt: Date.now(), error: null };
     } catch (e) {
       b = { ...old, attemptAt: Date.now(), error: String(e.message || e) };
     }
@@ -192,17 +217,45 @@ function refresh(env, players) {
   return inflight;
 }
 
-function find(board, name) {
-  const w = norm(name);
-  if (!w) return null;
+function find(board, p) {
+  const id = cleanId(p.epicId), w = norm(p.epic || p.pseudo);
+  if (!id && !w) return null;
   let best = null;
   for (const c of board.cups || []) {
-    const hit = c.entries.find(e => matches(e.n, w));
-    if (hit && (!best || c.start > best.start)) best = { rang: hit.r, cup: c.name, start: c.start };
+    for (const e of c.entries) {
+      const byId = id && (e.m || []).find(x => x.id === id);
+      const byName = !byId && w && matches(e.n, w) ? (e.m || []).find(x => norm(x.name) === w) || {} : null;
+      const member = byId || byName;
+      if (member && (!best || c.start > best.start))
+        best = { rang: e.r, cup: c.name, start: c.start, name: member.name || '', id: member.id || '' };
+    }
   }
   return best;
 }
-const lookup = (board, p) => find(board, p.epic || p.pseudo);
+const lookup = (board, p) => find(board, p);
+
+// Si un joueur change de pseudo, on suit son Epic ID : le pseudo affiché et le
+// pseudo Epic sont mis à jour tout seuls, l'ancien pseudo reste en alias pour
+// que les anciens liens OBS (?p=AncienPseudo) continuent de marcher. Sans Epic
+// ID connu, on l'apprend la première fois que le joueur est trouvé en cup.
+async function applyIdentity(env, cups) {
+  const players = await getPlayers(env);
+  const board = { cups };
+  let changed = false;
+  for (const p of players) {
+    const hit = find(board, p);
+    if (!hit) continue;
+    if (hit.id && cleanId(p.epicId) !== hit.id) { p.epicId = hit.id; changed = true; }
+    if (hit.name && norm(hit.name) !== norm(p.epic || p.pseudo)) {
+      p.aliases = [...new Set([p.pseudo, p.epic, ...(p.aliases || [])].filter(a => a && norm(a) !== norm(hit.name)))].slice(0, 5);
+      p.pseudo = hit.name.slice(0, 32);
+      p.epic = hit.name.slice(0, 32);
+      changed = true;
+    }
+  }
+  if (changed) await env.SPN.put('players', JSON.stringify(players.map(clean)));
+  return changed;
+}
 
 // ---------- Saisie ----------
 
@@ -215,6 +268,8 @@ const clean = p => ({
   division: String(p.division ?? '').trim().slice(0, 16),
   statut: ['officiel', 'academique'].includes(p.statut) ? p.statut : '',
   rangManuel: (p.rangManuel === '' || p.rangManuel == null || isNaN(+p.rangManuel)) ? null : Math.max(1, Math.round(+p.rangManuel)),
+  epicId: cleanId(p.epicId),
+  aliases: (Array.isArray(p.aliases) ? p.aliases : []).map(a => String(a).trim().slice(0, 32)).filter(Boolean).slice(0, 5),
 });
 
 async function safeEqual(a, b) {
@@ -248,7 +303,7 @@ export default {
         players: players.map(p => {
           const hit = auto ? lookup(board, p) : null;
           return {
-            pseudo: p.pseudo, pays: p.pays, pr: p.pr, division: p.division, statut: p.statut || '',
+            pseudo: p.pseudo, epicId: p.epicId || '', aliases: p.aliases || [], pays: p.pays, pr: p.pr, division: p.division, statut: p.statut || '',
             rang: p.rangManuel ?? (hit?.rang ?? null),
             rangCup: hit?.rang ?? null,
             cup: hit?.cup ?? null,
