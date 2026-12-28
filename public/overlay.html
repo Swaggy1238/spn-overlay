@@ -126,6 +126,7 @@ body{font-family:Arial,sans-serif;color:#0a1f44}
 */
 const q = new URLSearchParams(location.search);
 const names = (q.get('p') || '').split(',').map(s => s.trim()).filter(Boolean);
+const ids = (q.get('id') || '').split(',').map(s => s.trim().toLowerCase()).filter(Boolean);
 const boardMode = ['1', 'general', 'board'].includes((q.get('classement') || '').toLowerCase());
 const dataUrl = q.get('data') || '/players';
 let every = Math.max(5, Number(q.get('refresh')) || 20) * 1000;
@@ -176,6 +177,7 @@ function update(el, p) {
   if (SETTINGS.showFlag === false) p = { ...p, pays: '' };
   if (SETTINGS.showStatut === false) p = { ...p, statut: '' };
   const k = key => el.querySelector(`[data-k="${key}"]`);
+  if (p.pseudo) setText(el.querySelector('.name'), p.pseudo); // suit les changements de pseudo
   // classement : uniquement s'il existe vraiment (jamais de tiret)
   const hasRank = has(p.rang) && Number.isFinite(+p.rang);
   el.classList.toggle('norank', !hasRank);
@@ -269,10 +271,13 @@ function renderBoard(list, cups) {
 const cards = new Map();
 if (boardMode) {
   renderBoard([]);
-} else if (!names.length) {
+} else if (!names.length && !ids.length) {
   root.innerHTML = '<div class="help">Ajoute <code>?p=Pseudo</code> à l’adresse, par exemple <code>/overlay?p=Pseudo1,Pseudo2</code>.</div>';
 } else {
-  names.forEach(n => { const el = make(n); cards.set(n, el); root.appendChild(el); });
+  // Lien par Epic ID (?id=...) : stable même si le joueur change de pseudo.
+  // Lien par pseudo (?p=...) : marche aussi avec les anciens pseudos (alias).
+  ids.forEach(id => { const el = make('…'); cards.set('id:' + id, el); root.appendChild(el); });
+  names.forEach(n => { const el = make(n); cards.set('p:' + n, el); root.appendChild(el); });
 }
 
 async function load() {
@@ -286,8 +291,10 @@ async function load() {
     if (!q.get('w') && SETTINGS.boardWidth) document.documentElement.style.setProperty('--w', SETTINGS.boardWidth + 'px');
     if (!q.get('refresh') && SETTINGS.overlayRefreshSec) { every = Math.max(5, SETTINGS.overlayRefreshSec) * 1000; restartTimer(); }
     if (boardMode) { renderBoard(list, j.cups || []); return; }
-    cards.forEach((el, name) => {
-      const p = list.find(x => norm(x.pseudo) === norm(name));
+    cards.forEach((el, key) => {
+      const p = key.startsWith('id:')
+        ? list.find(x => (x.epicId || '').toLowerCase() === key.slice(3))
+        : list.find(x => norm(x.pseudo) === norm(key.slice(2)) || (x.aliases || []).some(a => norm(a) === norm(key.slice(2))));
       update(el, p || {});
     });
   } catch (e) { /* erreur réseau : on garde ce qui est affiché */ }
