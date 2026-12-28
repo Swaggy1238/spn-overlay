@@ -167,7 +167,11 @@ async function buildCups(env, players, settings) {
   const wanted = players.map(p => norm(p.epic || p.pseudo)).filter(Boolean);
   const wantedIds = new Set(players.map(p => cleanId(p.epicId)).filter(Boolean));
   const now = Date.now();
-  let size = settings.pageSize; const maxPages = settings.maxPages;
+  // Si Cito a déjà refusé les pages de plus de 500 lignes, on le retient pour ne pas
+  // gaspiller une requête refusée à chaque rafraîchissement.
+  const cap = Number(await env.SPN.get('pageSizeCap')) || 0;
+  let size = cap ? Math.min(settings.pageSize, cap) : settings.pageSize;
+  const maxPages = settings.maxPages;
   const active = pickList(await cito(env, CITO.tournaments, { limit: 50 })).filter(t => isActive(t, now)).slice(0, settings.maxCups);
   const cups = [];
   let firstError = null;
@@ -183,7 +187,8 @@ async function buildCups(env, players, settings) {
         catch (e) {
           // Si Cito refuse une page de plus de 500 lignes, on retombe à 500 tout seul.
           if (size <= 500) throw e;
-          size = 500; page = 0; pages = 1; entries.length = 0; pos = 0; total = 0; continue;
+          size = 500; await env.SPN.put('pageSizeCap', '500');
+          page = 0; pages = 1; entries.length = 0; pos = 0; total = 0; continue;
         }
         pages = Number(j?.pagination?.total_pages) || 1;
         for (const e of pickList(j)) {
