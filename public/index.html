@@ -191,7 +191,7 @@ h2{font:700 20px/1.1 Arial,sans-serif}
 
     <section class="box" id="playersBox">
       <h2>👥 Joueurs</h2>
-      <p class="hint">« Pseudo affiché » est écrit sur l’overlay ; « Pseudo Epic » sert au classement (vide = même pseudo). Le rang manuel remplace le rang automatique.</p>
+      <p class="hint">« Pseudo affiché » est écrit sur l’overlay ; « Pseudo Epic » sert au classement (vide = même pseudo). L’Epic ID se remplit tout seul quand le joueur est trouvé en cup : ensuite, même s’il change de pseudo, l’overlay suit et le pseudo se met à jour automatiquement. Le rang manuel remplace le rang automatique.</p>
       <div class="tools">
         <input id="search" type="search" placeholder="🔎 Rechercher un joueur…">
         <button class="sec" id="add" type="button">＋ Ajouter un joueur</button>
@@ -293,6 +293,7 @@ function addRow(p = {}) {
     '<div class="pgrid">' +
     '<label class="full">Pseudo affiché<input data-f="pseudo" maxlength="32" placeholder="Ex : Marsiho"></label>' +
     '<label class="full">Pseudo Epic (classement)<input data-f="epic" maxlength="32" placeholder="Vide = même pseudo"></label>' +
+    '<label class="full">Epic ID (auto, suit les changements de pseudo)<input data-f="epicId" maxlength="64" placeholder="Se remplit tout seul en cup"></label>' +
     '<label>Pays<select data-f="pays">' + COUNTRY_OPTS + '</select></label>' +
     '<label>Mention<select data-f="statut"><option value="">Aucune</option><option value="officiel">Joueur Officiel</option><option value="academique">Joueur Académique</option></select></label>' +
     '<label>PR<input data-f="pr" type="number" min="0" placeholder="Ex : 21700"></label>' +
@@ -300,7 +301,8 @@ function addRow(p = {}) {
     '<label class="full">Rang manuel (vide = automatique)<input data-f="rangManuel" type="number" min="1" placeholder="auto"></label>' +
     '</div>';
   const set = (f, v) => { if (v !== null && v !== undefined) card.querySelector(`[data-f="${f}"]`).value = v; };
-  ['pseudo','epic','pays','pr','division','statut','rangManuel'].forEach(f => set(f, p[f]));
+  ['pseudo','epic','epicId','pays','pr','division','statut','rangManuel'].forEach(f => set(f, p[f]));
+  card.dataset.aliases = JSON.stringify(p.aliases || []);
   const badge = card.querySelector('.rankbadge');
   if (p.rangAuto) { badge.textContent = '🏆 #' + p.rangAuto + ' en cup'; badge.classList.remove('none'); badge.title = p.cupAuto || ''; }
   const syncName = () => {
@@ -317,7 +319,7 @@ function addRow(p = {}) {
 function collect() {
   return [...$('#rows').children].map(card => {
     const g = f => card.querySelector(`[data-f="${f}"]`).value;
-    return { pseudo: g('pseudo').trim(), epic: g('epic').trim(), pays: g('pays'), pr: g('pr'), division: g('division').trim(), statut: g('statut'), rangManuel: g('rangManuel') };
+    return { pseudo: g('pseudo').trim(), epic: g('epic').trim(), epicId: g('epicId').trim(), aliases: JSON.parse(card.dataset.aliases || '[]'), pays: g('pays'), pr: g('pr'), division: g('division').trim(), statut: g('statut'), rangManuel: g('rangManuel') };
   }).filter(p => p.pseudo);
 }
 $('#search').addEventListener('input', e => {
@@ -352,7 +354,7 @@ function renderLinks(players) {
     lk.append(i, c, o); right.append(w, lk); d.append(left, right); box.appendChild(d);
   };
   row('🏆 Classement cup en cours', location.origin + '/overlay?classement=1', 110 + players.length * 56);
-  players.forEach(p => row('🎮 ' + p.pseudo, location.origin + '/overlay?p=' + encodeURIComponent(p.pseudo)));
+  players.forEach(p => row('🎮 ' + p.pseudo, location.origin + '/overlay?' + (p.epicId ? 'id=' + encodeURIComponent(p.epicId) : 'p=' + encodeURIComponent(p.pseudo))));
 }
 function render(j) {
   fillSettings(j.settings); renderStatus(j);
