@@ -52,7 +52,7 @@ function cleanSettings(x = {}) {
     refreshMinutes: clamp(x.refreshMinutes, 1, 180, d.refreshMinutes),
     staleMinutes: clamp(x.staleMinutes, 5, 1440, d.staleMinutes),
     maxCups: clamp(x.maxCups, 1, 12, d.maxCups),
-    pageSize: clamp(x.pageSize, 50, 500, d.pageSize),
+    pageSize: clamp(x.pageSize, 50, 1000, d.pageSize),
     maxPages: clamp(x.maxPages, 1, 10, d.maxPages),
     autoDiscover: b(x.autoDiscover, d.autoDiscover),
     overlayRefreshSec: clamp(x.overlayRefreshSec, 5, 300, d.overlayRefreshSec),
@@ -167,7 +167,7 @@ async function buildCups(env, players, settings) {
   const wanted = players.map(p => norm(p.epic || p.pseudo)).filter(Boolean);
   const wantedIds = new Set(players.map(p => cleanId(p.epicId)).filter(Boolean));
   const now = Date.now();
-  const size = settings.pageSize, maxPages = settings.maxPages;
+  let size = settings.pageSize; const maxPages = settings.maxPages;
   const active = pickList(await cito(env, CITO.tournaments, { limit: 50 })).filter(t => isActive(t, now)).slice(0, settings.maxCups);
   const cups = [];
   let firstError = null;
@@ -178,7 +178,13 @@ async function buildCups(env, players, settings) {
       const entries = [];
       let pos = 0, total = 0;
       for (let page = 1, pages = 1; page <= Math.min(pages, maxPages); page++) {
-        const j = await cito(env, CITO.leaderboard(id), { limit: size, page });
+        let j;
+        try { j = await cito(env, CITO.leaderboard(id), { limit: size, page }); }
+        catch (e) {
+          // Si Cito refuse une page de plus de 500 lignes, on retombe à 500 tout seul.
+          if (size <= 500) throw e;
+          size = 500; page = 0; pages = 1; entries.length = 0; pos = 0; total = 0; continue;
+        }
         pages = Number(j?.pagination?.total_pages) || 1;
         for (const e of pickList(j)) {
           pos++; total++;
