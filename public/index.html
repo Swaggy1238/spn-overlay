@@ -104,6 +104,9 @@ h2{font:700 20px/1.1 Arial,sans-serif}
 .stat b{font:700 28px/1 Arial,sans-serif;color:#fff}
 .stat span{color:#c9d8f2}
 .pcard{background:#fff;border-radius:10px}
+.pcard.inactive{opacity:.55}
+.actifrow{display:flex;align-items:center;gap:8px;font-weight:700}
+.actifrow input{width:22px;height:22px;flex:none}
 .pcard .avatar{background:#1b4fd8;border-radius:8px;font:700 20px/1 Arial,sans-serif}
 .rankbadge{color:#1b4fd8;background:#eaf0fc}
 .grid h3{font:700 16px/1 Arial,sans-serif;color:#0a1f44}
@@ -299,10 +302,16 @@ function addRow(p = {}) {
     '<label>PR<input data-f="pr" type="number" min="0" placeholder="Ex : 21700"></label>' +
     '<label>Division<input data-f="division" maxlength="16" placeholder="Ex : 4"></label>' +
     '<label class="full">Rang manuel (vide = automatique)<input data-f="rangManuel" type="number" min="1" placeholder="auto"></label>' +
+    '<label class="full actifrow"><input data-f="actif" type="checkbox"> Joueur actif (décoché = pas compté dans la cup)</label>' +
     '</div>';
   const set = (f, v) => { if (v !== null && v !== undefined) card.querySelector(`[data-f="${f}"]`).value = v; };
   ['pseudo','epic','epicId','pays','pr','division','statut','rangManuel'].forEach(f => set(f, p[f]));
   card.dataset.aliases = JSON.stringify(p.aliases || []);
+  const actifBox = card.querySelector('[data-f="actif"]');
+  actifBox.checked = p.actif !== false;
+  const syncActif = () => { card.classList.toggle('inactive', !actifBox.checked); };
+  actifBox.addEventListener('change', () => { syncActif(); setDirty(true); });
+  syncActif();
   const badge = card.querySelector('.rankbadge');
   if (p.rangAuto) { badge.textContent = '🏆 #' + p.rangAuto + ' en cup'; badge.classList.remove('none'); badge.title = p.cupAuto || ''; }
   const syncName = () => {
@@ -319,7 +328,7 @@ function addRow(p = {}) {
 function collect() {
   return [...$('#rows').children].map(card => {
     const g = f => card.querySelector(`[data-f="${f}"]`).value;
-    return { pseudo: g('pseudo').trim(), epic: g('epic').trim(), epicId: g('epicId').trim(), aliases: JSON.parse(card.dataset.aliases || '[]'), pays: g('pays'), pr: g('pr'), division: g('division').trim(), statut: g('statut'), rangManuel: g('rangManuel') };
+    return { pseudo: g('pseudo').trim(), epic: g('epic').trim(), epicId: g('epicId').trim(), aliases: JSON.parse(card.dataset.aliases || '[]'), pays: g('pays'), pr: g('pr'), division: g('division').trim(), statut: g('statut'), rangManuel: g('rangManuel'), actif: card.querySelector('[data-f="actif"]').checked };
   }).filter(p => p.pseudo);
 }
 $('#search').addEventListener('input', e => {
