@@ -215,7 +215,7 @@ function renderBoard(list, cups) {
   const st = SETTINGS;
   const ranked = list
     .map(p => ({ ...p, rangCup: has(p.rangCup) ? +p.rangCup : (has(p.rang) ? +p.rang : null) }))
-    .filter(p => (p.rangCup !== null && Number.isFinite(p.rangCup)) || st.showUnranked)
+    .filter(p => p.actif !== false && ((p.rangCup !== null && Number.isFinite(p.rangCup)) || st.showUnranked))
     .sort((a, b) => (a.rangCup ?? 1e9) - (b.rangCup ?? 1e9) || (+b.pr || 0) - (+a.pr || 0))
     .slice(0, st.boardMaxPlayers || 20);
   root.textContent = '';
