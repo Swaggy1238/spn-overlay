@@ -164,8 +164,12 @@ function membersOf(e) {
 
 // On ne garde que les lignes des joueurs enregistrés : le stockage reste minuscule.
 async function buildCups(env, players, settings) {
-  const wanted = players.map(p => norm(p.epic || p.pseudo)).filter(Boolean);
-  const wantedIds = new Set(players.map(p => cleanId(p.epicId)).filter(Boolean));
+  const actifs = players.filter(p => p.actif !== false); // les désactivés ne sont pas cherchés
+  const wanted = actifs.map(p => norm(p.epic || p.pseudo)).filter(Boolean);
+  const wantedIds = new Set(actifs.map(p => cleanId(p.epicId)).filter(Boolean));
+  const disabled = players.filter(p => p.actif === false);
+  const disabledIds = new Set(disabled.map(p => cleanId(p.epicId)).filter(Boolean));
+  const disabledNames = new Set(disabled.map(p => norm(p.epic || p.pseudo)).filter(Boolean));
   const now = Date.now();
   // Si Cito a déjà refusé les pages de plus de 500 lignes, on le retient pour ne pas
   // gaspiller une requête refusée à chaque rafraîchissement.
@@ -195,7 +199,8 @@ async function buildCups(env, players, settings) {
           pos++; total++;
           const n = namesOf(e);
           const m = membersOf(e);
-          if (m.some(x => x.id && wantedIds.has(x.id)) || wanted.some(w => matches(n, w)))
+          const isDisabled = m.some(x => (x.id && disabledIds.has(x.id)) || disabledNames.has(norm(x.name)));
+          if (!isDisabled && (m.some(x => x.id && wantedIds.has(x.id)) || wanted.some(w => matches(n, w))))
             entries.push({ r: Number(e.rank ?? e.position ?? e.placement ?? e.place) || pos, n, m });
         }
       }
@@ -254,6 +259,7 @@ async function applyIdentity(env, cups) {
   const board = { cups };
   let changed = false;
   for (const p of players) {
+    if (p.actif === false) continue;
     const hit = find(board, p);
     if (!hit) continue;
     if (hit.id && cleanId(p.epicId) !== hit.id) { p.epicId = hit.id; changed = true; }
@@ -281,6 +287,7 @@ const clean = p => ({
   rangManuel: (p.rangManuel === '' || p.rangManuel == null || isNaN(+p.rangManuel)) ? null : Math.max(1, Math.round(+p.rangManuel)),
   epicId: cleanId(p.epicId),
   aliases: (Array.isArray(p.aliases) ? p.aliases : []).map(a => String(a).trim().slice(0, 32)).filter(Boolean).slice(0, 5),
+  actif: p.actif !== false, // false = joueur désactivé : pas compté dans la cup
 });
 
 async function safeEqual(a, b) {
@@ -312,9 +319,9 @@ export default {
       const auto = settings.citoEnabled && isFresh(board, settings);
       return json({
         players: players.map(p => {
-          const hit = auto ? lookup(board, p) : null;
+          const hit = auto && p.actif !== false ? lookup(board, p) : null;
           return {
-            pseudo: p.pseudo, epicId: p.epicId || '', aliases: p.aliases || [], pays: p.pays, pr: p.pr, division: p.division, statut: p.statut || '',
+            pseudo: p.pseudo, epicId: p.epicId || '', aliases: p.aliases || [], actif: p.actif !== false, pays: p.pays, pr: p.pr, division: p.division, statut: p.statut || '',
             rang: p.rangManuel ?? (hit?.rang ?? null),
             rangCup: hit?.rang ?? null,
             cup: hit?.cup ?? null,
