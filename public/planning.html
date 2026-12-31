@@ -1,0 +1,434 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>SPN ESPORT – Planning Cast</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<style>
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;font:15px/1.45 Arial,sans-serif;color:#eaf4ff;background:#020b24}
+button,input{font:inherit}
+button{padding:12px 16px;border:0;border-radius:12px;background:#1b4fd8;color:#fff;font-weight:700;cursor:pointer}
+button.sec{background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px rgba(120,190,255,.6)}
+button.danger{background:rgba(198,40,40,.15);color:#ff8a8a;box-shadow:inset 0 0 0 1px rgba(255,120,120,.6)}
+input{width:100%;padding:11px;border:1px solid #2b4a86;border-radius:10px;background:#061a42;color:#fff}
+label{display:block;margin-bottom:4px;font-size:13px;font-weight:700;color:#bcd9ff}
+#login{min-height:100vh;display:grid;place-items:center;padding:16px;background:radial-gradient(700px 420px at 50% -80px,rgba(56,200,255,.35),transparent),linear-gradient(180deg,#06245c,#020b24)}
+.lbox{width:100%;max-width:390px;background:#fff;color:#0a1f44;padding:28px;border-radius:16px;text-align:center}
+.lbox p{margin:0 0 18px;color:#5e6f94;font-weight:700}.lbox label{text-align:left;color:#5e6f94}
+.lbox input{background:#fff;color:#0a1f44;border-color:#d3ddf2}
+.lbox button{width:100%;margin-top:14px}.lerr{min-height:22px;margin-top:10px;color:#c62828;font-weight:700}
+.topbar{display:flex;align-items:center;gap:10px;padding:10px 14px;background:#04122e;position:sticky;top:0;z-index:20}
+.topbar b{flex:1;font:800 italic 20px/1 'Arial Narrow',Arial,sans-serif;letter-spacing:.5px}
+.topbar b span{color:#38c8ff}
+main{max-width:1180px;margin:0 auto;padding:12px 10px 90px}
+.posterWrap{container-type:inline-size}
+.poster{position:relative;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:radial-gradient(55cqw 34cqw at 2% -6%,rgba(0,110,255,.75),transparent 62%),radial-gradient(55cqw 36cqw at 102% 108%,rgba(0,90,255,.7),transparent 62%),repeating-linear-gradient(115deg,rgba(90,170,255,.055) 0 .18cqw,transparent .18cqw 2.2cqw),linear-gradient(155deg,#071d49,#02091f 68%)}
+.poster::before,.poster::after{content:'';position:absolute;width:26cqw;height:26cqw;background-image:radial-gradient(rgba(120,200,255,.5) .22cqw,transparent .3cqw);background-size:1.5cqw 1.5cqw;opacity:.5;pointer-events:none}
+.poster::before{top:0;right:0;-webkit-mask-image:radial-gradient(closest-side at 100% 0,#000,transparent);mask-image:radial-gradient(closest-side at 100% 0,#000,transparent)}
+.poster::after{bottom:0;left:0;-webkit-mask-image:radial-gradient(closest-side at 0 100%,#000,transparent);mask-image:radial-gradient(closest-side at 0 100%,#000,transparent)}
+.ptitle{position:absolute;top:3.2%;left:50%;transform:translateX(-50%) skewX(-7deg);background:linear-gradient(180deg,#0a0f1c,#000);border:.22cqw solid rgba(56,200,255,.55);border-bottom:.45cqw solid #19b8ff;box-shadow:0 1.2cqw 3cqw rgba(0,0,0,.65),0 .4cqw 2.2cqw rgba(0,170,255,.75);padding:.6cqw 4.5cqw;white-space:nowrap}
+.ptitle span{display:block;transform:skewX(2deg);font:900 italic 6.4cqw/1.05 'Arial Narrow',Arial,sans-serif;letter-spacing:.15cqw;background:linear-gradient(180deg,#fff 18%,#dfe9f7 42%,#7e93b5 55%,#f4f9ff 72%,#aebfd9);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-stroke:.14cqw rgba(0,0,0,.85);filter:drop-shadow(0 .25cqw .1cqw rgba(0,0,0,.8))}
+.days{position:absolute;left:2.6%;right:2.6%;top:21%;bottom:11.5%;display:grid;grid-template-columns:repeat(7,1fr);gap:1.5cqw}
+.day{display:flex;flex-direction:column;min-width:0}
+.dname{text-align:center;font:italic 700 2.55cqw/1.15 'Brush Script MT','Segoe Script',cursive;color:#fff;text-shadow:0 .2cqw .5cqw rgba(0,0,0,.8);border-bottom:.22cqw solid rgba(56,200,255,.85);padding-bottom:.35cqw;margin-bottom:.9cqw;white-space:nowrap}
+.ddate{text-align:center;font:700 1.35cqw/1 Arial,sans-serif;color:#9fd4ff;margin:-.45cqw 0 .55cqw}
+.card{flex:1;border:.3cqw solid #19a7ff;border-radius:1.7cqw;box-shadow:0 0 1.4cqw rgba(0,160,255,.75),inset 0 0 0 .18cqw rgba(0,10,40,.9);overflow:hidden;display:flex;flex-direction:column;cursor:pointer;padding:0;text-align:center}
+.card.empty{background:linear-gradient(180deg,#0d2a5e,#04122e);align-items:center;justify-content:center}
+.no{width:8.2cqw;height:8.2cqw;border:1.05cqw solid #e51b23;border-radius:50%;position:relative;filter:drop-shadow(0 .4cqw .6cqw rgba(0,0,0,.6))}
+.no::after{content:'';position:absolute;left:50%;top:50%;width:8.6cqw;height:1.05cqw;background:#e51b23;transform:translate(-50%,-50%) rotate(45deg);border-radius:.5cqw}
+.bloc{flex:1;display:flex;flex-direction:column;min-height:0;background:#f2f5fa;background-image:linear-gradient(35deg,rgba(160,175,200,.20) 25%,transparent 25%),linear-gradient(215deg,rgba(160,175,200,.16) 25%,transparent 25%),linear-gradient(140deg,rgba(190,205,230,.22) 20%,transparent 20%);background-size:5cqw 5cqw,6.5cqw 6.5cqw,4cqw 4cqw}
+.bloc+.bloc{border-top:.35cqw solid #04122e}
+.bloc .ph{flex:1;min-height:0;display:grid;place-items:center;padding:.7cqw}
+.bloc .ph img{max-width:100%;max-height:100%;object-fit:contain;filter:drop-shadow(0 .3cqw .4cqw rgba(10,31,68,.35))}
+.bloc .ph .notitle{font:900 italic 2cqw/1.1 'Arial Narrow',Arial,sans-serif;color:#0a1f44;padding:0 .4cqw}
+.bloc .hr{font:900 italic 4.1cqw/1 'Arial Narrow',Arial,sans-serif;color:#0a0f1c;padding:.2cqw 0 1cqw;text-shadow:.12cqw .12cqw 0 rgba(120,150,200,.55)}
+.bloc .ct{font:800 1.45cqw/1.1 Arial,sans-serif;color:#33475f;padding:0 .4cqw .7cqw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.plogo{position:absolute;left:50%;bottom:.6%;transform:translateX(-50%);height:12.5%;filter:drop-shadow(0 .5cqw 1cqw rgba(0,120,255,.6));pointer-events:none}
+.pline{position:absolute;bottom:4.2%;width:22%;height:2.6%;border-top:.28cqw solid rgba(56,200,255,.8);pointer-events:none}
+.pline.l{left:16%;transform:skewX(38deg);border-left:.28cqw solid rgba(56,200,255,.8)}
+.pline.r{right:16%;transform:skewX(-38deg);border-right:.28cqw solid rgba(56,200,255,.8)}
+.controls{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:16px 0}
+.controls .week{flex:1;text-align:center;font-weight:800;font-size:17px;min-width:170px}
+#download{width:100%;padding:16px;font-size:18px;background:linear-gradient(135deg,#0096ff,#1b4fd8)}
+.panel{background:#061a42;border:1px solid #2b4a86;border-radius:16px;padding:16px;margin-top:16px}
+.panel h2{margin:0 0 4px;font:800 italic 23px/1 'Arial Narrow',Arial,sans-serif}
+.panel .hint{margin:0 0 14px;color:#9fc0ea;font-size:13px}
+.cups{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.cup{background:#0a2456;border:1px solid #2b4a86;border-radius:14px;padding:10px;text-align:center}
+.cup img{width:100%;height:86px;object-fit:contain;background:#f2f5fa;border-radius:9px}
+.cup .noimg{height:86px;display:grid;place-items:center;background:#f2f5fa;color:#0a1f44;border-radius:9px;font:900 italic 18px 'Arial Narrow',Arial,sans-serif;padding:6px}
+.cup b{display:block;margin:8px 0 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cup span{color:#9fc0ea;font-size:13px;font-weight:700}
+.cup .row{display:flex;gap:6px;margin-top:10px}.cup .row button{flex:1;padding:9px 4px;font-size:13px}
+.form{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.form .full{grid-column:1/-1}
+#photoPrev{max-width:180px;max-height:120px;border-radius:10px;background:#f2f5fa}
+.sheet{position:fixed;inset:auto 0 0 0;z-index:50;background:#04122e;border-top:2px solid #19a7ff;border-radius:20px 20px 0 0;padding:18px 16px 26px;max-height:82vh;overflow:auto;box-shadow:0 -18px 50px rgba(0,0,0,.6)}
+.sheet h2{margin:0 0 12px;font:800 italic 24px/1 'Arial Narrow',Arial,sans-serif}
+.sheet .item{display:flex;align-items:center;gap:12px;background:#0a2456;border:1px solid #2b4a86;border-radius:14px;padding:10px;margin-bottom:10px}
+.sheet .item img{width:56px;height:56px;object-fit:contain;background:#f2f5fa;border-radius:9px;flex:none}
+.sheet .item .grow{flex:1;min-width:0}.sheet .item b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sheet .item span{color:#9fc0ea;font-size:13px;font-weight:700}
+.sheet input[type=time]{width:120px;flex:none}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(16px);z-index:60;background:#0a2456;border:1px solid #19a7ff;color:#fff;font-weight:700;padding:12px 18px;border-radius:999px;opacity:0;pointer-events:none;transition:.25s;max-width:92vw;text-align:center}
+#toast.show{opacity:1;transform:translateX(-50%)}
+@media(max-width:640px){.form{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<section id="login" hidden>
+  <form class="lbox" id="lform" autocomplete="on">
+    <p>Planning Cast SPN — code d’accès</p>
+    <label for="code">Code d’accès</label>
+    <input id="code" type="password" autocomplete="current-password" required>
+    <button type="submit">Entrer</button>
+    <div class="lerr" id="lerr" role="alert"></div>
+    <button type="button" id="loginBack" style="background:#eaf0fc;color:#1b4fd8;box-shadow:inset 0 0 0 1px #1b4fd8">⌂ Retour au choix</button>
+  </form>
+</section>
+
+<div id="app" hidden>
+  <div class="topbar">
+    <button class="sec" id="backChoice" type="button">⌂ Choix</button>
+    <b>SPN <span>PLANNING CAST</span></b>
+    <button class="sec" id="logout" type="button">Quitter</button>
+  </div>
+  <main>
+    <div class="posterWrap"><div class="poster" id="poster">
+      <div class="ptitle"><span>PLANNING CAST</span></div>
+      <div class="days" id="days"></div>
+      <div class="pline l"></div><div class="pline r"></div>
+      <img class="plogo" src="/logo.png" alt="" onerror="if(!this.dataset.j){this.dataset.j=1;this.src='/logo.jpg'}else this.remove()">
+    </div></div>
+
+    <div class="controls">
+      <button class="sec" id="prevWeek" type="button">◀ Semaine</button>
+      <div class="week" id="weekLabel"></div>
+      <button class="sec" id="nextWeek" type="button">Semaine ▶</button>
+      <button class="sec" id="thisWeek" type="button">Cette semaine</button>
+    </div>
+    <button id="download" type="button">⬇️ Télécharger le planning en image PNG</button>
+    <p style="color:#9fc0ea;font-size:13px;text-align:center">Touche un jour sur l’affiche pour y placer une cup, changer l’heure ou retirer un cast.</p>
+
+    <section class="panel">
+      <h2>🏆 Mes cups</h2>
+      <p class="hint">Tes cups restent enregistrées : replace-les chaque semaine, modifie-les ou supprime-les.</p>
+      <div class="cups" id="cupList"></div>
+      <p class="hint" id="noCups">Aucune cup pour le moment : crée la première ci-dessous.</p>
+    </section>
+
+    <section class="panel" id="cupFormPanel">
+      <h2 id="formTitle">➕ Nouvelle cup</h2>
+      <p class="hint">Photo, titre, date et heure. La date et l’heure servent de valeurs par défaut quand tu places la cup.</p>
+      <form class="form" id="cupForm">
+        <div class="full"><label for="fTitle">Titre de la cup</label><input id="fTitle" maxlength="60" placeholder="Ex : FNCS Division 1" required></div>
+        <div><label for="fDate">Date</label><input id="fDate" type="date"></div>
+        <div><label for="fTime">Heure</label><input id="fTime" type="time" value="19:00"></div>
+        <div class="full"><label for="fPhoto">Photo de la cup</label><input id="fPhoto" type="file" accept="image/*"></div>
+        <div class="full"><img id="photoPrev" alt="" hidden></div>
+        <div class="full" style="display:flex;gap:10px;flex-wrap:wrap">
+          <button type="submit" id="saveCup">💾 Enregistrer la cup</button>
+          <button type="button" class="sec" id="cancelEdit" hidden>Annuler la modification</button>
+        </div>
+      </form>
+    </section>
+  </main>
+</div>
+
+<div class="sheet" id="sheet" hidden></div>
+<div id="toast" role="status"></div>
+
+<script>
+const $ = s => document.querySelector(s);
+const DAYS = ['Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi','Dimanche'];
+const MONTHS = ['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'];
+let pw = '', data = { cups: [], placements: [] }, weekStart = monday(new Date()), editingId = null, photoData = '', toastTimer = null;
+
+function monday(d) { const x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return x; }
+function iso(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+function addDays(d, n) { const x = new Date(d); x.setDate(x.getDate() + n); return x; }
+function fmtDate(d) { return d.getDate() + ' ' + MONTHS[d.getMonth()]; }
+function fmtTime(t) { if (!t) return ''; const p = t.split(':'); return (+p[0]) + 'H' + (p[1] && p[1] !== '00' ? p[1] : ''); }
+function uid() { return 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
+function toast(t) { const el = $('#toast'); el.textContent = t; el.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('show'), 3200); }
+function esc(s) { return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+const cupById = id => data.cups.find(c => c.id === id);
+const castsOf = dateIso => data.placements.filter(p => p.date === dateIso && cupById(p.cupId)).sort((a, b) => (a.time || '').localeCompare(b.time || ''));
+
+async function call(path, method = 'GET', body, code = pw) {
+  const r = await fetch(path, { method, headers: { authorization: 'Bearer ' + code, 'content-type': 'application/json' }, body: body ? JSON.stringify(body) : undefined });
+  const j = await r.json().catch(() => ({}));
+  if (r.status === 401) { const e = new Error('Code incorrect'); e.auth = true; throw e; }
+  if (!r.ok) throw new Error(j.error || 'Erreur ' + r.status);
+  return j;
+}
+let saveTimer = null;
+function save() {
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(async () => {
+    try { await call('/admin/planning', 'PUT', data); }
+    catch (e) { if (e.auth) logout('Session expirée, entre à nouveau le code.'); else toast('⚠️ ' + e.message); }
+  }, 250);
+}
+function show(view) { $('#login').hidden = view !== 'login'; $('#app').hidden = view !== 'app'; if (view === 'login') $('#code').focus(); }
+function logout(note) { pw = ''; sessionStorage.removeItem('spn_pw'); $('#code').value = ''; $('#lerr').textContent = note || ''; show('login'); }
+async function enter(code) {
+  data = await call('/admin/planning', 'GET', null, code);
+  if (!Array.isArray(data.cups)) data.cups = [];
+  if (!Array.isArray(data.placements)) data.placements = [];
+  pw = code; sessionStorage.setItem('spn_pw', code); show('app'); render();
+}
+
+function render() {
+  $('#weekLabel').textContent = 'Semaine du ' + fmtDate(weekStart) + ' au ' + fmtDate(addDays(weekStart, 6));
+  const box = $('#days'); box.textContent = '';
+  for (let i = 0; i < 7; i++) {
+    const d = addDays(weekStart, i), dIso = iso(d), casts = castsOf(dIso);
+    const day = document.createElement('div'); day.className = 'day';
+    const name = document.createElement('div'); name.className = 'dname'; name.textContent = DAYS[i];
+    const date = document.createElement('div'); date.className = 'ddate'; date.textContent = fmtDate(d);
+    const card = document.createElement('button'); card.type = 'button'; card.className = 'card' + (casts.length ? '' : ' empty');
+    card.setAttribute('aria-label', DAYS[i] + ' ' + fmtDate(d));
+    if (!casts.length) card.innerHTML = '<div class="no"></div>';
+    casts.forEach(p => {
+      const cup = cupById(p.cupId);
+      const bloc = document.createElement('div'); bloc.className = 'bloc';
+      bloc.innerHTML = '<div class="ph">' + (cup.photo ? '<img alt="">' : '<div class="notitle"></div>') + '</div><div class="hr"></div><div class="ct"></div>';
+      if (cup.photo) bloc.querySelector('img').src = cup.photo;
+      else bloc.querySelector('.notitle').textContent = cup.title;
+      bloc.querySelector('.hr').textContent = fmtTime(p.time || cup.time);
+      bloc.querySelector('.ct').textContent = cup.title;
+      card.appendChild(bloc);
+    });
+    card.onclick = () => openDay(dIso, DAYS[i] + ' ' + fmtDate(d));
+    day.append(name, date, card); box.appendChild(day);
+  }
+  renderCups();
+}
+function renderCups() {
+  const box = $('#cupList'); box.textContent = '';
+  $('#noCups').hidden = data.cups.length > 0;
+  data.cups.forEach(cup => {
+    const el = document.createElement('div'); el.className = 'cup';
+    el.innerHTML = (cup.photo ? '<img alt="">' : '<div class="noimg"></div>') + '<b></b><span></span><div class="row"><button type="button" class="sec" data-a="edit">✏️ Modifier</button><button type="button" class="danger" data-a="del">Supprimer</button></div>';
+    if (cup.photo) el.querySelector('img').src = cup.photo; else el.querySelector('.noimg').textContent = cup.title;
+    el.querySelector('b').textContent = cup.title;
+    el.querySelector('span').textContent = [cup.date ? fmtDate(new Date(cup.date + 'T12:00')) : '', fmtTime(cup.time)].filter(Boolean).join(' · ') || 'Sans date';
+    el.querySelector('[data-a="edit"]').onclick = () => startEdit(cup);
+    el.querySelector('[data-a="del"]').onclick = () => {
+      if (!confirm('Supprimer la cup « ' + cup.title + ' » et ses casts placés ?')) return;
+      data.cups = data.cups.filter(c => c.id !== cup.id);
+      data.placements = data.placements.filter(p => p.cupId !== cup.id);
+      if (editingId === cup.id) resetForm();
+      save(); render(); toast('Cup supprimée.');
+    };
+    box.appendChild(el);
+  });
+}
+
+function openDay(dIso, label) {
+  const sheet = $('#sheet'); sheet.hidden = false;
+  const casts = castsOf(dIso);
+  let html = '<h2>' + esc(label) + '</h2>';
+  if (casts.length) {
+    html += '<p style="color:#9fc0ea;font-weight:700;margin:0 0 10px">Casts placés ce jour :</p>';
+    casts.forEach(p => {
+      const cup = cupById(p.cupId);
+      html += '<div class="item">' + (cup.photo ? '<img alt="" data-ph="' + p.id + '">' : '') + '<div class="grow"><b>' + esc(cup.title) + '</b><span>Heure du cast</span></div><input type="time" data-time="' + p.id + '" value="' + esc(p.time || cup.time || '19:00') + '"><button type="button" class="danger" data-remove="' + p.id + '">Retirer</button></div>';
+    });
+  }
+  html += '<p style="color:#9fc0ea;font-weight:700;margin:14px 0 10px">Placer une cup ce jour :</p>';
+  if (!data.cups.length) html += '<p style="color:#9fc0ea">Crée d’abord une cup dans « Mes cups » ci-dessous.</p>';
+  data.cups.forEach(cup => {
+    html += '<div class="item">' + (cup.photo ? '<img alt="" data-cupph="' + cup.id + '">' : '') + '<div class="grow"><b>' + esc(cup.title) + '</b><span>' + esc(fmtTime(cup.time) || 'Sans heure') + '</span></div><button type="button" data-place="' + cup.id + '">＋ Placer</button></div>';
+  });
+  html += '<button type="button" class="sec" id="sheetClose" style="width:100%;margin-top:6px">Fermer</button>';
+  sheet.innerHTML = html;
+  casts.forEach(p => { const img = sheet.querySelector('[data-ph="' + p.id + '"]'); if (img) img.src = cupById(p.cupId).photo; });
+  data.cups.forEach(cup => { const img = sheet.querySelector('[data-cupph="' + cup.id + '"]'); if (img) img.src = cup.photo; });
+  sheet.querySelector('#sheetClose').onclick = () => { sheet.hidden = true; };
+  sheet.querySelectorAll('[data-place]').forEach(b => b.onclick = () => {
+    const cup = cupById(b.dataset.place);
+    data.placements.push({ id: uid(), cupId: cup.id, date: dIso, time: cup.time || '19:00' });
+    save(); render(); openDay(dIso, label); toast('✅ ' + cup.title + ' placé le ' + label + '.');
+  });
+  sheet.querySelectorAll('[data-remove]').forEach(b => b.onclick = () => {
+    data.placements = data.placements.filter(p => p.id !== b.dataset.remove);
+    save(); render(); openDay(dIso, label); toast('Cast retiré (la cup reste dans ta bibliothèque).');
+  });
+  sheet.querySelectorAll('[data-time]').forEach(inp => inp.onchange = () => {
+    const p = data.placements.find(x => x.id === inp.dataset.time);
+    if (p && inp.value) { p.time = inp.value; save(); render(); }
+  });
+  sheet.scrollIntoView({ behavior: 'smooth', block: 'end' });
+}
+
+/* Formulaire cup */
+function resetForm() {
+  editingId = null; photoData = '';
+  $('#cupForm').reset(); $('#fTime').value = '19:00'; $('#fPhoto').value = '';
+  $('#photoPrev').hidden = true; $('#photoPrev').removeAttribute('src');
+  $('#formTitle').textContent = '➕ Nouvelle cup'; $('#cancelEdit').hidden = true;
+}
+function startEdit(cup) {
+  editingId = cup.id; photoData = cup.photo || '';
+  $('#fTitle').value = cup.title; $('#fDate').value = cup.date || ''; $('#fTime').value = cup.time || '19:00';
+  const prev = $('#photoPrev'); prev.hidden = !photoData; if (photoData) prev.src = photoData;
+  $('#formTitle').textContent = '✏️ Modifier « ' + cup.title + ' »'; $('#cancelEdit').hidden = false;
+  $('#cupFormPanel').scrollIntoView({ behavior: 'smooth' });
+}
+$('#cancelEdit').onclick = resetForm;
+$('#fPhoto').addEventListener('change', e => {
+  const file = e.target.files && e.target.files[0];
+  if (!file) return;
+  const img = new Image();
+  img.onload = () => {
+    const scale = Math.min(1, 600 / Math.max(img.width, img.height));
+    const c = document.createElement('canvas');
+    c.width = Math.max(1, Math.round(img.width * scale)); c.height = Math.max(1, Math.round(img.height * scale));
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    photoData = c.toDataURL('image/jpeg', 0.82);
+    const prev = $('#photoPrev'); prev.src = photoData; prev.hidden = false;
+    URL.revokeObjectURL(img.src);
+  };
+  img.onerror = () => toast('⚠️ Photo illisible, essaie une autre image.');
+  img.src = URL.createObjectURL(file);
+});
+$('#cupForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const title = $('#fTitle').value.trim();
+  if (!title) return;
+  const cup = { id: editingId || uid(), title, photo: photoData, date: $('#fDate').value || '', time: $('#fTime').value || '' };
+  if (editingId) data.cups = data.cups.map(c => c.id === editingId ? cup : c);
+  else data.cups.push(cup);
+  save(); render(); resetForm();
+  toast('✅ Cup « ' + title + ' » enregistrée. Touche un jour pour la placer.');
+});
+
+/* Navigation + connexion */
+$('#prevWeek').onclick = () => { weekStart = addDays(weekStart, -7); render(); };
+$('#nextWeek').onclick = () => { weekStart = addDays(weekStart, 7); render(); };
+$('#thisWeek').onclick = () => { weekStart = monday(new Date()); render(); };
+$('#backChoice').onclick = () => { location.href = '/'; };
+$('#loginBack').onclick = () => { location.href = '/'; };
+$('#logout').onclick = () => logout('');
+$('#lform').addEventListener('submit', async e => {
+  e.preventDefault();
+  try { await enter($('#code').value); }
+  catch (err) { $('#lerr').textContent = err.auth ? 'Code incorrect.' : 'Impossible de joindre le serveur.'; }
+});
+(async () => {
+  const saved = sessionStorage.getItem('spn_pw');
+  if (!saved) return show('login');
+  try { await enter(saved); } catch (e) { logout(e.auth ? '' : 'Impossible de joindre le serveur.'); }
+})();
+
+/* ===== Export PNG 1920x1080 (canvas manuel, fidèle à la référence) ===== */
+function loadImg(src) { return new Promise(res => { if (!src) return res(null); const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = src; }); }
+function rr(x, a, b, w, h, r) { x.beginPath(); x.moveTo(a + r, b); x.arcTo(a + w, b, a + w, b + h, r); x.arcTo(a + w, b + h, a, b + h, r); x.arcTo(a, b + h, a, b, r); x.arcTo(a, b, a + w, b, r); x.closePath(); }
+$('#download').onclick = async () => {
+  const btn = $('#download'); btn.disabled = true; btn.textContent = '⏳ Génération de l’image…';
+  try {
+    const W = 1920, H = 1080, c = document.createElement('canvas'); c.width = W; c.height = H;
+    const x = c.getContext('2d');
+    // Fond bleu nuit + reflets + rayures + halftone
+    const bg = x.createLinearGradient(0, 0, W, H); bg.addColorStop(0, '#071d49'); bg.addColorStop(0.68, '#02091f'); bg.addColorStop(1, '#03102e');
+    x.fillStyle = bg; x.fillRect(0, 0, W, H);
+    let g = x.createRadialGradient(40, -60, 0, 40, -60, 1050); g.addColorStop(0, 'rgba(0,110,255,.8)'); g.addColorStop(1, 'rgba(0,110,255,0)');
+    x.fillStyle = g; x.fillRect(0, 0, W, H);
+    g = x.createRadialGradient(W - 20, H + 80, 0, W - 20, H + 80, 1050); g.addColorStop(0, 'rgba(0,90,255,.75)'); g.addColorStop(1, 'rgba(0,90,255,0)');
+    x.fillStyle = g; x.fillRect(0, 0, W, H);
+    x.strokeStyle = 'rgba(90,170,255,.06)'; x.lineWidth = 3;
+    for (let i = -H; i < W; i += 42) { x.beginPath(); x.moveTo(i, H); x.lineTo(i + H * 0.55, 0); x.stroke(); }
+    x.fillStyle = 'rgba(120,200,255,.45)';
+    for (let i = 0; i < 16; i++) for (let j = 0; j < 12; j++) {
+      const a1 = 1 - (i + j) / 30; if (a1 > 0) { x.globalAlpha = a1 * 0.55; x.beginPath(); x.arc(W - 24 - i * 29, 24 + j * 29, 4.2, 0, 7); x.fill(); }
+      const a2 = 1 - (i + j) / 30; if (a2 > 0) { x.globalAlpha = a2 * 0.55; x.beginPath(); x.arc(24 + i * 29, H - 24 - j * 29, 4.2, 0, 7); x.fill(); }
+    }
+    x.globalAlpha = 1;
+    // Titre chrome dans plaque biseautée
+    x.save(); x.translate(W / 2, 108); x.transform(1, 0, -0.12, 1, 0, 0);
+    x.font = '900 italic 118px "Arial Narrow", Arial, sans-serif';
+    const tw = x.measureText('PLANNING CAST').width, pw2 = tw + 170;
+    const pg = x.createLinearGradient(0, -82, 0, 82); pg.addColorStop(0, '#0a0f1c'); pg.addColorStop(1, '#000');
+    x.fillStyle = pg; x.shadowColor = 'rgba(0,170,255,.8)'; x.shadowBlur = 34; x.shadowOffsetY = 10;
+    x.fillRect(-pw2 / 2, -82, pw2, 164);
+    x.shadowBlur = 0; x.shadowOffsetY = 0;
+    x.strokeStyle = 'rgba(56,200,255,.55)'; x.lineWidth = 4; x.strokeRect(-pw2 / 2, -82, pw2, 164);
+    x.fillStyle = '#19b8ff'; x.fillRect(-pw2 / 2, 74, pw2, 8);
+    x.textAlign = 'center'; x.textBaseline = 'middle';
+    const cg = x.createLinearGradient(0, -62, 0, 62);
+    cg.addColorStop(0.18, '#ffffff'); cg.addColorStop(0.42, '#dfe9f7'); cg.addColorStop(0.55, '#7e93b5'); cg.addColorStop(0.72, '#f4f9ff'); cg.addColorStop(1, '#aebfd9');
+    x.lineWidth = 5; x.strokeStyle = 'rgba(0,0,0,.9)'; x.strokeText('PLANNING CAST', 0, 4);
+    x.fillStyle = cg; x.fillText('PLANNING CAST', 0, 4);
+    x.restore();
+    // Colonnes
+    const x0 = 50, gap = 29, colW = (W - x0 * 2 - gap * 6) / 7, nameY = 272, cardY = 330, cardH = 626;
+    const photos = {};
+    for (const cup of data.cups) if (cup.photo) photos[cup.id] = await loadImg(cup.photo);
+    for (let i = 0; i < 7; i++) {
+      const d = addDays(weekStart, i), casts = castsOf(iso(d)), cx = x0 + i * (colW + gap);
+      x.textAlign = 'center';
+      x.fillStyle = '#fff'; x.font = 'italic 700 47px "Brush Script MT","Segoe Script",cursive';
+      x.shadowColor = 'rgba(0,0,0,.8)'; x.shadowBlur = 8; x.fillText(DAYS[i], cx + colW / 2, nameY); x.shadowBlur = 0;
+      x.fillStyle = 'rgba(56,200,255,.9)'; x.fillRect(cx + 14, nameY + 16, colW - 28, 4);
+      x.fillStyle = '#9fd4ff'; x.font = '700 25px Arial, sans-serif'; x.fillText(fmtDate(d), cx + colW / 2, nameY + 44);
+      x.save(); rr(x, cx, cardY, colW, cardH, 32); x.clip();
+      if (!casts.length) {
+        const eg = x.createLinearGradient(0, cardY, 0, cardY + cardH); eg.addColorStop(0, '#0d2a5e'); eg.addColorStop(1, '#04122e');
+        x.fillStyle = eg; x.fillRect(cx, cardY, colW, cardH);
+        const cy = cardY + cardH / 2;
+        x.strokeStyle = '#e51b23'; x.lineWidth = 20;
+        x.beginPath(); x.arc(cx + colW / 2, cy, 74, 0, 7); x.stroke();
+        x.beginPath(); x.moveTo(cx + colW / 2 - 52, cy - 52); x.lineTo(cx + colW / 2 + 52, cy + 52); x.stroke();
+      } else {
+        const bh = cardH / casts.length;
+        casts.forEach((p, k) => {
+          const cup = cupById(p.cupId), by = cardY + k * bh;
+          x.fillStyle = '#f2f5fa'; x.fillRect(cx, by, colW, bh);
+          // facettes déterministes
+          let seed = 7 + i * 31 + k * 17;
+          const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+          for (let t = 0; t < 26; t++) {
+            const tx = cx + rnd() * colW, ty = by + rnd() * bh, s = 30 + rnd() * 80;
+            x.fillStyle = 'rgba(160,175,200,' + (0.08 + rnd() * 0.14).toFixed(2) + ')';
+            x.beginPath(); x.moveTo(tx, ty); x.lineTo(tx + s, ty + s * 0.4); x.lineTo(tx + s * 0.3, ty + s); x.closePath(); x.fill();
+          }
+          const img = photos[cup.id], phH = bh - 128;
+          if (img) {
+            const sc = Math.min((colW - 26) / img.width, phH / img.height);
+            x.drawImage(img, cx + (colW - img.width * sc) / 2, by + 12 + (phH - img.height * sc) / 2, img.width * sc, img.height * sc);
+          } else {
+            x.fillStyle = '#0a1f44'; x.font = '900 italic 38px "Arial Narrow", Arial, sans-serif';
+            x.fillText(cup.title.slice(0, 18), cx + colW / 2, by + phH / 2 + 12);
+          }
+          x.fillStyle = '#0a0f1c'; x.font = '900 italic 76px "Arial Narrow", Arial, sans-serif';
+          x.fillText(fmtTime(p.time || cup.time), cx + colW / 2, by + bh - 52);
+          x.fillStyle = '#33475f'; x.font = '800 26px Arial, sans-serif';
+          x.fillText(cup.title.slice(0, 24), cx + colW / 2, by + bh - 14);
+          if (k > 0) { x.fillStyle = '#04122e'; x.fillRect(cx, by - 3, colW, 6); }
+        });
+      }
+      x.restore();
+      x.strokeStyle = '#19a7ff'; x.lineWidth = 6; x.shadowColor = 'rgba(0,160,255,.8)'; x.shadowBlur = 22;
+      rr(x, cx, cardY, colW, cardH, 32); x.stroke(); x.shadowBlur = 0;
+    }
+    // Traits décoratifs + logo
+    x.strokeStyle = 'rgba(56,200,255,.85)'; x.lineWidth = 5;
+    x.beginPath(); x.moveTo(330, 1032); x.lineTo(430, 1002); x.lineTo(720, 1002); x.stroke();
+    x.beginPath(); x.moveTo(W - 330, 1032); x.lineTo(W - 430, 1002); x.lineTo(W - 720, 1002); x.stroke();
+    const logo = await loadImg('/logo.png') || await loadImg('/logo.jpg');
+    if (logo) { const lh = 138, lw = logo.width * lh / logo.height; x.drawImage(logo, W / 2 - lw / 2, H - lh - 8, lw, lh); }
+    const a = document.createElement('a');
+    a.download = 'planning-cast-spn-' + iso(weekStart) + '.png';
+    a.href = c.toDataURL('image/png'); a.click();
+    toast('✅ Image PNG téléchargée.');
+  } catch (e) { toast('⚠️ Export impossible : ' + e.message); }
+  finally { btn.disabled = false; btn.textContent = '⬇️ Télécharger le planning en image PNG'; }
+};
+</script>
+</body>
+</html>
