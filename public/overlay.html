@@ -114,7 +114,7 @@ body{font-family:Arial,sans-serif;color:#0a1f44}
 .topbar{display:flex;align-items:center;gap:14px;padding:12px 16px;background:linear-gradient(100deg,#0a2a5e,#041a3d 55%,#06245c);border-bottom:3px solid #00c2ff}
 .topbar .flag{width:44px;height:30px;border-radius:3px;box-shadow:0 0 0 1px rgba(255,255,255,.35)}
 .topbar .name{flex:1;min-width:0;font:700 32px/1.05 Arial,sans-serif;color:#fff;letter-spacing:.2px}
-.badge{flex:none;width:58px;height:52px;display:grid;place-items:center;background:linear-gradient(160deg,#38c8ff,#0066ff);color:#fff;font:800 17px/1 Arial,sans-serif;letter-spacing:.5px;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);text-shadow:0 1px 3px rgba(4,26,61,.5)}
+.badge{flex:none;min-width:58px;height:52px;padding:0 10px;box-sizing:border-box;display:grid;place-items:center;background:linear-gradient(160deg,#ffc21f,#ff8a00);color:#fff;font:800 26px/1 Arial,sans-serif;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);text-shadow:0 1px 3px rgba(120,60,0,.55)}
 .statrow{display:grid;grid-template-columns:1fr 1fr 1fr;background:#fff}
 .statcol{padding:8px 6px 7px;text-align:center}
 .statcol .v{font:800 30px/1.1 Arial,sans-serif;color:#0a1f44;white-space:nowrap}
@@ -171,7 +171,7 @@ function make(name) {
   el.className = 'slot norank';
   el.innerHTML =
     '<div class="card">' +
-      '<div class="topbar"><img class="flag" alt="" hidden><div class="name"></div><div class="badge">SPN</div></div>' +
+      '<div class="topbar"><img class="flag" alt="" hidden><div class="name"></div><div class="badge" data-k="points" title="Points de la cup">—</div></div>' +
       '<div class="statrow">' +
         '<div class="statcol"><div class="v" data-k="rang">—</div><div class="lab">Place</div></div>' +
         '<div class="statcol mid"><div class="v" data-k="division">—</div><div class="lab">Division</div></div>' +
@@ -205,6 +205,7 @@ function update(el, p) {
   const hasRank = has(p.rang) && Number.isFinite(+p.rang);
   el.classList.toggle('norank', !hasRank);
   setText(k('rang'), hasRank ? '#' + p.rang : '—');
+  setText(k('points'), has(p.points) ? num(p.points) : '—'); // badge jaune = points de la cup, comme dans Fortnite
   for (const f of ['pr', 'division']) {
     if ((f === 'pr' && SETTINGS.showPr === false) || (f === 'division' && SETTINGS.showDivision === false)) p = { ...p, [f]: '' };
     setText(k(f), has(p[f]) ? num(p[f]) : '—');
