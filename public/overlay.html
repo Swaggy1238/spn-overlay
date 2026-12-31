@@ -107,6 +107,32 @@ body{font-family:Arial,sans-serif;color:#0a1f44}
 .bname{font:700 22px/1 Arial,sans-serif;color:#0a1f44}
 .bmeta{color:#5e6f94}.bmeta b{color:#0a1f44;font:700 17px/1 Arial,sans-serif}
 .bempty{color:#5e6f94}
+
+/* Carte joueur style photo de référence, couleurs SPN */
+.slot{width:var(--w,460px)}
+.card{display:block;height:auto;background:#fff;border:0;border-radius:8px;overflow:hidden;box-shadow:0 6px 20px rgba(4,26,61,.35);font-family:Arial,sans-serif}
+.topbar{display:flex;align-items:center;gap:14px;padding:12px 16px;background:linear-gradient(100deg,#0a2a5e,#041a3d 55%,#06245c);border-bottom:3px solid #00c2ff}
+.topbar .flag{width:44px;height:30px;border-radius:3px;box-shadow:0 0 0 1px rgba(255,255,255,.35)}
+.topbar .name{flex:1;min-width:0;font:700 32px/1.05 Arial,sans-serif;color:#fff;letter-spacing:.2px}
+.badge{flex:none;width:58px;height:52px;display:grid;place-items:center;background:linear-gradient(160deg,#38c8ff,#0066ff);color:#fff;font:800 17px/1 Arial,sans-serif;letter-spacing:.5px;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);text-shadow:0 1px 3px rgba(4,26,61,.5)}
+.statrow{display:grid;grid-template-columns:1fr 1fr 1fr;background:#fff}
+.statcol{padding:8px 6px 7px;text-align:center}
+.statcol .v{font:800 30px/1.1 Arial,sans-serif;color:#0a1f44;white-space:nowrap}
+.statcol .lab{margin-top:3px;font:600 12px/1 Arial,sans-serif;letter-spacing:2px;color:#8a97ad;text-transform:uppercase}
+.statcol.mid{background:#041a3d}
+.statcol.mid .v{color:#fff}
+.statcol.mid .lab{color:#7fb8e8}
+.tag{margin-left:6px}
+
+/* Classement cup : colonnes points / éliminations / games */
+.board{width:var(--w,660px)}
+.bhead,.brow{display:grid;grid-template-columns:64px minmax(0,1fr) 74px 74px 74px;gap:8px;align-items:center}
+.bhead{padding:7px 16px 7px 0;background:#eaf0fc;color:#5e6f94;font:700 11px/1 Arial,sans-serif;letter-spacing:1.5px;text-transform:uppercase}
+.bhead .bc,.brow .bc{text-align:center}
+.brow{padding:9px 16px 9px 0}
+.brow .bc{font:800 22px/1 Arial,sans-serif;color:#0a1f44}
+.brow .bc.pts{color:#1b4fd8}
+.bwho{min-width:0}
 </style>
 </head>
 <body>
@@ -145,15 +171,12 @@ function make(name) {
   el.className = 'slot norank';
   el.innerHTML =
     '<div class="card">' +
-      '<div class="rank"><div class="n" data-k="rang"></div><div class="l">Classement cup</div></div>' +
-      '<div class="info">' +
-        '<div class="who"><img class="flag" alt="" hidden><div class="name"></div></div>' +
-        '<div class="stats" hidden>' +
-          '<div class="stat" hidden><span>PR</span><b data-k="pr"></b></div>' +
-          '<div class="stat" hidden><span>Division</span><b data-k="division"></b></div>' +
-        '</div>' +
+      '<div class="topbar"><img class="flag" alt="" hidden><div class="name"></div><div class="badge">SPN</div></div>' +
+      '<div class="statrow">' +
+        '<div class="statcol"><div class="v" data-k="rang">—</div><div class="lab">Place</div></div>' +
+        '<div class="statcol mid"><div class="v" data-k="division">—</div><div class="lab">Division</div></div>' +
+        '<div class="statcol"><div class="v" data-k="pr">—</div><div class="lab">PR</div></div>' +
       '</div>' +
-      '<img class="logo" src="/logo.png" alt="" onerror="this.remove()">' +
     '</div>' +
     '<div class="tag" hidden></div>';
   el.querySelector('.name').textContent = name;
@@ -181,16 +204,11 @@ function update(el, p) {
   // classement : uniquement s'il existe vraiment (jamais de tiret)
   const hasRank = has(p.rang) && Number.isFinite(+p.rang);
   el.classList.toggle('norank', !hasRank);
-  setText(k('rang'), hasRank ? '#' + p.rang : '');
-  k('rang').style.fontSize = hasRank && String(p.rang).length >= 3 ? '42px' : '';
-  // PR et division : masqués s'ils sont vides
+  setText(k('rang'), hasRank ? '#' + p.rang : '—');
   for (const f of ['pr', 'division']) {
     if ((f === 'pr' && SETTINGS.showPr === false) || (f === 'division' && SETTINGS.showDivision === false)) p = { ...p, [f]: '' };
-    const on = has(p[f]);
-    k(f).parentElement.hidden = !on;
-    setText(k(f), on ? num(p[f]) : '');
+    setText(k(f), has(p[f]) ? num(p[f]) : '—');
   }
-  el.querySelector('.stats').hidden = !has(p.pr) && !has(p.division);
   // drapeau
   const flag = el.querySelector('.flag');
   const code = String(p.pays || '').toLowerCase().trim();
@@ -237,6 +255,12 @@ function renderBoard(list, cups) {
     e.textContent = 'Aucune cup en cours, ou aucun joueur SPN classé pour le moment.';
     board.appendChild(e);
   }
+  if (ranked.length) {
+    const head = document.createElement('div');
+    head.className = 'bhead';
+    head.innerHTML = '<div class="bc">Place</div><div>Joueur</div><div class="bc">Points</div><div class="bc">Élims</div><div class="bc">Games</div>';
+    board.appendChild(head);
+  }
   ranked.forEach(p => {
     const row = document.createElement('div');
     row.className = 'brow';
@@ -262,7 +286,10 @@ function renderBoard(list, cups) {
     if (st.showDivision !== false && has(p.division)) bits.push('Div. <b>' + num(p.division) + '</b>');
     if (st.showStatut !== false && STATUTS[p.statut]) bits.push(STATUTS[p.statut]);
     meta.innerHTML = bits.join(' &nbsp;·&nbsp; ');
-    row.append(pos, who, meta);
+    const cell = (v, cls) => { const d = document.createElement('div'); d.className = 'bc' + (cls ? ' ' + cls : ''); d.textContent = has(v) ? num(v) : '—'; return d; };
+    const whoWrap = document.createElement('div');
+    whoWrap.append(who, meta);
+    row.append(pos, whoWrap, cell(p.points, 'pts'), cell(p.elims), cell(p.games));
     board.appendChild(row);
   });
   root.appendChild(board);
