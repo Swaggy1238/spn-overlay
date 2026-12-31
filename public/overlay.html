@@ -114,7 +114,10 @@ body{font-family:Arial,sans-serif;color:#0a1f44}
 .topbar{display:flex;align-items:center;gap:14px;padding:12px 16px;background:linear-gradient(100deg,#0a2a5e,#041a3d 55%,#06245c);border-bottom:3px solid #00c2ff}
 .topbar .flag{width:44px;height:30px;border-radius:3px;box-shadow:0 0 0 1px rgba(255,255,255,.35)}
 .topbar .name{flex:1;min-width:0;font:700 32px/1.05 Arial,sans-serif;color:#fff;letter-spacing:.2px}
-.badge{flex:none;min-width:58px;height:52px;padding:0 10px;box-sizing:border-box;display:grid;place-items:center;background:linear-gradient(160deg,#ffc21f,#ff8a00);color:#fff;font:800 26px/1 Arial,sans-serif;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);text-shadow:0 1px 3px rgba(120,60,0,.55)}
+.badge{flex:none;width:64px;height:58px;display:grid;place-items:center;background:linear-gradient(160deg,#ffe94d,#ffc21f 55%,#ff9d00);clip-path:polygon(50% 0,100% 32%,82% 100%,18% 100%,0 32%);filter:drop-shadow(0 2px 5px rgba(120,70,0,.45))}
+.badge-in{width:52px;height:47px;display:grid;place-items:center;background:radial-gradient(120% 120% at 50% 30%,#c98a12,#8a5a05 70%,#6e4703);clip-path:polygon(50% 0,100% 32%,82% 100%,18% 100%,0 32%)}
+.badge-in span{font:800 25px/1 Arial,sans-serif;color:#fff6c9;text-shadow:0 0 6px #ffe94d,0 0 14px rgba(255,210,31,.85)}
+.badge-in span.long{font-size:19px}
 .statrow{display:grid;grid-template-columns:1fr 1fr 1fr;background:#fff}
 .statcol{padding:8px 6px 7px;text-align:center}
 .statcol .v{font:800 30px/1.1 Arial,sans-serif;color:#0a1f44;white-space:nowrap}
@@ -171,7 +174,7 @@ function make(name) {
   el.className = 'slot norank';
   el.innerHTML =
     '<div class="card">' +
-      '<div class="topbar"><img class="flag" alt="" hidden><div class="name"></div><div class="badge" data-k="points" title="Points de la cup">—</div></div>' +
+      '<div class="topbar"><img class="flag" alt="" hidden><div class="name"></div><div class="badge" title="Points de la cup"><div class="badge-in"><span data-k="points">—</span></div></div></div>' +
       '<div class="statrow">' +
         '<div class="statcol"><div class="v" data-k="rang">—</div><div class="lab">Place</div></div>' +
         '<div class="statcol mid"><div class="v" data-k="division">—</div><div class="lab">Division</div></div>' +
@@ -206,6 +209,7 @@ function update(el, p) {
   el.classList.toggle('norank', !hasRank);
   setText(k('rang'), hasRank ? '#' + p.rang : '—');
   setText(k('points'), has(p.points) ? num(p.points) : '—'); // badge jaune = points de la cup, comme dans Fortnite
+  k('points').classList.toggle('long', has(p.points) && String(Math.round(+p.points)).length >= 3);
   for (const f of ['pr', 'division']) {
     if ((f === 'pr' && SETTINGS.showPr === false) || (f === 'division' && SETTINGS.showDivision === false)) p = { ...p, [f]: '' };
     setText(k(f), has(p[f]) ? num(p[f]) : '—');
