@@ -109,19 +109,19 @@ body{font-family:Arial,sans-serif;color:#0a1f44}
 .bempty{color:#5e6f94}
 
 /* Carte joueur style photo de référence, couleurs SPN */
-.slot{width:var(--w,460px)}
+.slot{width:var(--w,400px)}
 .card{display:block;height:auto;background:#fff;border:0;border-radius:8px;overflow:hidden;box-shadow:0 6px 20px rgba(4,26,61,.35);font-family:Arial,sans-serif}
-.topbar{display:flex;align-items:center;gap:14px;padding:12px 16px;background:linear-gradient(100deg,#0a2a5e,#041a3d 55%,#06245c);border-bottom:3px solid #00c2ff}
-.topbar .flag{width:44px;height:30px;border-radius:3px;box-shadow:0 0 0 1px rgba(255,255,255,.35)}
-.topbar .name{flex:1;min-width:0;font:700 32px/1.05 Arial,sans-serif;color:#fff;letter-spacing:.2px}
-.badge{flex:none;width:64px;height:58px;display:grid;place-items:center;background:linear-gradient(160deg,#ffe94d,#ffc21f 55%,#ff9d00);clip-path:polygon(50% 0,100% 32%,82% 100%,18% 100%,0 32%);filter:drop-shadow(0 2px 5px rgba(120,70,0,.45))}
-.badge-in{width:52px;height:47px;display:grid;place-items:center;background:radial-gradient(120% 120% at 50% 30%,#c98a12,#8a5a05 70%,#6e4703);clip-path:polygon(50% 0,100% 32%,82% 100%,18% 100%,0 32%)}
-.badge-in span{font:800 25px/1 Arial,sans-serif;color:#fff6c9;text-shadow:0 0 6px #ffe94d,0 0 14px rgba(255,210,31,.85)}
-.badge-in span.long{font-size:19px}
+.topbar{display:flex;align-items:center;gap:11px;padding:8px 13px;background:linear-gradient(100deg,#0a2a5e,#041a3d 55%,#06245c);border-bottom:3px solid #00c2ff}
+.topbar .flag{width:37px;height:25px;border-radius:3px;box-shadow:0 0 0 1px rgba(255,255,255,.35)}
+.topbar .name{flex:1;min-width:0;font:700 26px/1.05 Arial,sans-serif;color:#fff;letter-spacing:.2px}
+.badge{flex:none;width:54px;height:49px;display:grid;place-items:center;background:linear-gradient(160deg,#ffe94d,#ffc21f 55%,#ff9d00);clip-path:polygon(50% 0,100% 32%,82% 100%,18% 100%,0 32%);filter:drop-shadow(0 2px 5px rgba(120,70,0,.45))}
+.badge-in{width:44px;height:40px;display:grid;place-items:center;background:radial-gradient(120% 120% at 50% 30%,#c98a12,#8a5a05 70%,#6e4703);clip-path:polygon(50% 0,100% 32%,82% 100%,18% 100%,0 32%)}
+.badge-in span{font:800 21px/1 Arial,sans-serif;color:#fff6c9;text-shadow:0 0 6px #ffe94d,0 0 14px rgba(255,210,31,.85)}
+.badge-in span.long{font-size:16px}
 .statrow{display:grid;grid-template-columns:1fr 1fr 1fr;background:#fff}
-.statcol{padding:8px 6px 7px;text-align:center}
-.statcol .v{font:800 30px/1.1 Arial,sans-serif;color:#0a1f44;white-space:nowrap}
-.statcol .lab{margin-top:3px;font:600 12px/1 Arial,sans-serif;letter-spacing:2px;color:#8a97ad;text-transform:uppercase}
+.statcol{padding:6px 5px 5px;text-align:center}
+.statcol .v{font:800 24px/1.1 Arial,sans-serif;color:#0a1f44;white-space:nowrap}
+.statcol .lab{margin-top:2px;font:600 10px/1 Arial,sans-serif;letter-spacing:1.6px;color:#8a97ad;text-transform:uppercase}
 .statcol.mid{background:#041a3d}
 .statcol.mid .v{color:#fff}
 .statcol.mid .lab{color:#7fb8e8}
@@ -320,7 +320,7 @@ async function load() {
     const j = await r.json();
     const list = Array.isArray(j) ? j : (j.players || []);
     SETTINGS = j.settings || {};
-    if (!q.get('w') && SETTINGS.boardWidth) document.documentElement.style.setProperty('--w', SETTINGS.boardWidth + 'px');
+    if (boardMode && !q.get('w') && SETTINGS.boardWidth) document.documentElement.style.setProperty('--w', SETTINGS.boardWidth + 'px'); // largeur du classement seulement, pas des cartes
     if (!q.get('refresh') && SETTINGS.overlayRefreshSec) { every = Math.max(5, SETTINGS.overlayRefreshSec) * 1000; restartTimer(); }
     if (boardMode) { renderBoard(list, j.cups || []); return; }
     cards.forEach((el, key) => {
