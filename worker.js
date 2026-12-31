@@ -303,6 +303,24 @@ async function isAdmin(req, env) {
   return !!env.ADMIN_PASSWORD && h.startsWith('Bearer ') && await safeEqual(h.slice(7), env.ADMIN_PASSWORD);
 }
 
+
+// ---------- Planning Cast (cups + placements, stockés en KV) ----------
+const cleanPlanning = (x = {}) => {
+  const id = v => String(v || '').replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 40);
+  const date = v => /^\d{4}-\d{2}-\d{2}$/.test(v || '') ? v : '';
+  const time = v => /^\d{2}:\d{2}$/.test(v || '') ? v : '';
+  const photo = v => (typeof v === 'string' && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(v) && v.length <= 400000) ? v : '';
+  const cups = (Array.isArray(x.cups) ? x.cups : []).slice(0, 60).map(c => ({
+    id: id(c.id), title: String(c.title || '').trim().slice(0, 60),
+    photo: photo(c.photo), date: date(c.date), time: time(c.time),
+  })).filter(c => c.id && c.title);
+  const cupIds = new Set(cups.map(c => c.id));
+  const placements = (Array.isArray(x.placements) ? x.placements : []).slice(0, 300).map(pl => ({
+    id: id(pl.id), cupId: id(pl.cupId), date: date(pl.date), time: time(pl.time),
+  })).filter(pl => pl.id && cupIds.has(pl.cupId) && pl.date);
+  return { cups, placements };
+};
+
 export default {
   async fetch(req, env, ctx) {
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
@@ -374,6 +392,19 @@ export default {
         const settings = cleanSettings({ ...(await getSettings(env)), ...(body.settings || body) });
         await env.SPN.put('settings', JSON.stringify(settings));
         return json({ ok: true, settings });
+      }
+
+
+      if (req.method === 'GET' && pathname === '/admin/planning') {
+        return json(cleanPlanning((await env.SPN.get('planning', 'json')) || {}));
+      }
+
+      if (req.method === 'PUT' && pathname === '/admin/planning') {
+        let body;
+        try { body = await req.json(); } catch { return json({ error: 'JSON invalide' }, 400); }
+        const planning = cleanPlanning(body);
+        await env.SPN.put('planning', JSON.stringify(planning));
+        return json({ ok: true, cups: planning.cups.length, placements: planning.placements.length });
       }
 
       if (req.method === 'POST' && pathname === '/admin/refresh') {
