@@ -162,6 +162,18 @@ function membersOf(e) {
   return out;
 }
 
+// Points, éliminations et games jouées d'une ligne de classement Cito
+// (noms de champs variables selon les endpoints : on couvre les alias connus).
+function statsOf(e) {
+  const src = [e, e.stats, e.score, e.totals, e.summary].filter(x => x && typeof x === 'object');
+  const pick = keys => { for (const o of src) for (const k of keys) if (o[k] !== undefined && o[k] !== null && o[k] !== '' && Number.isFinite(+o[k])) return +o[k]; return null; };
+  return {
+    pts: pick(['points', 'pts', 'score', 'totalPoints', 'total_points', 'pointTotal']),
+    elims: pick(['eliminations', 'elims', 'kills', 'totalEliminations', 'total_eliminations', 'eliminationCount']),
+    games: pick(['matches', 'games', 'gamesPlayed', 'games_played', 'matchesPlayed', 'matches_played', 'matchCount', 'sessions', 'played']),
+  };
+}
+
 // On ne garde que les lignes des joueurs enregistrés : le stockage reste minuscule.
 async function buildCups(env, players, settings) {
   const actifs = players.filter(p => p.actif !== false); // les désactivés ne sont pas cherchés
@@ -201,7 +213,7 @@ async function buildCups(env, players, settings) {
           const m = membersOf(e);
           const isDisabled = m.some(x => (x.id && disabledIds.has(x.id)) || disabledNames.has(norm(x.name)));
           if (!isDisabled && (m.some(x => x.id && wantedIds.has(x.id)) || wanted.some(w => matches(n, w))))
-            entries.push({ r: Number(e.rank ?? e.position ?? e.placement ?? e.place) || pos, n, m });
+            entries.push({ r: Number(e.rank ?? e.position ?? e.placement ?? e.place) || pos, n, m, ...statsOf(e) });
         }
       }
       cups.push({ id: String(id), name: String(t.name ?? t.title ?? id), start: startOf(t), total, entries });
@@ -243,7 +255,7 @@ function find(board, p) {
       const byName = !byId && w && matches(e.n, w) ? (e.m || []).find(x => norm(x.name) === w) || {} : null;
       const member = byId || byName;
       if (member && (!best || c.start > best.start))
-        best = { rang: e.r, cup: c.name, start: c.start, name: member.name || '', id: member.id || '' };
+        best = { rang: e.r, cup: c.name, start: c.start, name: member.name || '', id: member.id || '', pts: e.pts ?? null, elims: e.elims ?? null, games: e.games ?? null };
     }
   }
   return best;
@@ -343,6 +355,7 @@ export default {
             rang: p.rangManuel ?? (hit?.rang ?? null),
             rangCup: hit?.rang ?? null,
             cup: hit?.cup ?? null,
+            points: hit?.pts ?? null, elims: hit?.elims ?? null, games: hit?.games ?? null,
           };
         }),
         cups: auto ? (board.cups || []).map(c => c.name) : [],
