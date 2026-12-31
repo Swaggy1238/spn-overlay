@@ -113,9 +113,32 @@ h2{font:700 20px/1.1 Arial,sans-serif}
 .grid .check{background:#fff;border-radius:8px}
 .stage{background:#eaf0fc;border-radius:10px}
 #savebar,#toast{background:#0a1f44;border-radius:10px}
+
+/* Écran de choix Overlays / Planning Cast */
+#choice{min-height:100vh;display:grid;place-items:center;padding:20px;background:radial-gradient(760px 460px at 15% -10%,rgba(0,120,255,.55),transparent 60%),radial-gradient(760px 460px at 90% 110%,rgba(0,90,255,.5),transparent 60%),repeating-linear-gradient(115deg,rgba(90,170,255,.05) 0 2px,transparent 2px 26px),linear-gradient(160deg,#061a42,#020b24 70%)}
+.choicebox{width:100%;max-width:520px;text-align:center;color:#fff}
+.choicebox img{width:170px;max-width:55%;height:auto;filter:drop-shadow(0 12px 28px rgba(0,150,255,.55))}
+.choicebox h1{margin:6px 0 4px;font:800 italic 40px/1 'Arial Narrow',Arial,sans-serif;letter-spacing:1px}
+.choicebox h1 span{color:#38c8ff}
+.choicebox p{margin:0 0 26px;color:#bcd9ff;font-weight:600}
+.choicebtn{display:block;width:100%;margin:0 0 16px;padding:26px 20px;border-radius:18px;border:2px solid rgba(56,200,255,.85);background:linear-gradient(160deg,rgba(10,45,110,.92),rgba(3,16,48,.95));color:#fff;text-align:left;box-shadow:0 0 0 1px rgba(0,0,0,.4),0 14px 34px rgba(0,20,70,.55),inset 0 0 24px rgba(0,140,255,.18);cursor:pointer}
+.choicebtn:active{transform:scale(.985)}
+.choicebtn b{display:block;font:800 italic 30px/1.1 'Arial Narrow',Arial,sans-serif;letter-spacing:.5px}
+.choicebtn span{display:block;margin-top:6px;color:#bcd9ff;font-weight:600;font-size:15px}
 </style>
 </head>
 <body>
+
+
+<section id="choice" hidden>
+  <div class="choicebox">
+    <img src="/logo.png" alt="SPN Esport" onerror="if(!this.dataset.j){this.dataset.j=1;this.src='/logo.jpg'}else this.remove()">
+    <h1>SPN <span>ESPORT</span></h1>
+    <p>Choisis ton interface</p>
+    <button class="choicebtn" id="goOverlays" type="button"><b>📺 Overlays</b><span>Joueurs, classement cup et liens OBS</span></button>
+    <button class="choicebtn" id="goPlanning" type="button"><b>🗓️ Planning Cast</b><span>Planning de la semaine des casts SPN</span></button>
+  </div>
+</section>
 
 <section id="login" hidden>
   <form class="lbox" id="lform" autocomplete="on">
@@ -133,6 +156,7 @@ h2{font:700 20px/1.1 Arial,sans-serif}
     <img src="/logo.png" alt="" onerror="if(!this.dataset.j){this.dataset.j=1;this.src='/logo.jpg'}else this.remove()">
     <div class="brand">SPN <span>ESPORT</span></div>
     <div class="sub">Overlays joueurs</div>
+    <button id="backChoice" type="button" title="Revenir au choix Overlays / Planning">⌂ Choix</button>
     <button class="gear" id="gear" type="button" title="Paramètres" aria-label="Paramètres">⚙️</button>
     <button id="logout" type="button">Quitter</button>
   </header>
@@ -225,7 +249,7 @@ const SETTING_CHECKS = ['citoEnabled','autoDiscover','showPr','showDivision','sh
 const DEFAULT_SETTINGS = { citoEnabled:true, refreshMinutes:15, staleMinutes:45, maxCups:6, pageSize:200, maxPages:3, autoDiscover:false, overlayRefreshSec:20, boardWidth:540, boardMaxPlayers:20, showPr:true, showDivision:true, showStatut:true, showFlag:true, showUnranked:false };
 
 function toast(t) { const el = $('#toast'); el.textContent = t; el.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('show'), 3200); }
-function show(view) { $('#login').hidden = view !== 'login'; $('#app').hidden = view !== 'app'; if (view === 'login') $('#code').focus(); }
+function show(view) { $('#choice').hidden = view !== 'choice'; $('#login').hidden = view !== 'login'; $('#app').hidden = view !== 'app'; if (view === 'login') $('#code').focus(); }
 function setDirty(v) { dirty = v; $('#savebar').hidden = !v; }
 function msg(text, bad) { const m = $('#msg'); m.textContent = text; m.className = 'msg ' + (text ? (bad ? 'bad' : 'ok') : ''); if (text) toast(text); }
 async function call(path, method = 'GET', body, code = pw) {
@@ -257,7 +281,7 @@ async function saveSettings(st, note) {
 }
 
 /* Connexion */
-function logout(note) { pw = ''; sessionStorage.removeItem('spn_pw'); setDirty(false); $('#code').value = ''; $('#lerr').textContent = note || ''; show('login'); }
+function logout(note) { pw = ''; sessionStorage.removeItem('spn_pw'); setDirty(false); $('#code').value = ''; $('#lerr').textContent = note || ''; show(note ? 'login' : 'choice'); }
 async function enter(code) { const j = await call('/admin/players', 'GET', null, code); pw = code; sessionStorage.setItem('spn_pw', code); show('app'); render(j); }
 $('#lform').addEventListener('submit', async e => {
   e.preventDefault(); const btn = $('#lbtn'); btn.disabled = true; $('#lerr').textContent = '';
@@ -416,11 +440,15 @@ $('#resetSettings').onclick = async () => {
   try { await saveSettings({ ...DEFAULT_SETTINGS }, 'Paramètres réinitialisés.'); await reload(); }
   catch (e) { fail(e); }
 };
-(async () => {
+$('#goOverlays').onclick = async () => {
   const saved = sessionStorage.getItem('spn_pw');
   if (!saved) return show('login');
-  try { await enter(saved); } catch (e) { logout(e.auth ? '' : 'Impossible de joindre le serveur.'); }
-})();
+  try { await enter(saved); } catch (e) { logout(e.auth ? 'Session expirée, entre à nouveau le code.' : 'Impossible de joindre le serveur.'); }
+};
+$('#goPlanning').onclick = () => { location.href = '/planning'; };
+$('#backChoice').onclick = () => show('choice');
+show(location.hash === '#overlays' ? 'login' : 'choice');
+if (location.hash === '#overlays') $('#goOverlays').click();
 </script>
 </body>
 </html>
