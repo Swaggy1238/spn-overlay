@@ -136,6 +136,11 @@ body{font-family:Arial,sans-serif;color:#0a1f44}
 .brow .bc{font:800 22px/1 Arial,sans-serif;color:#0a1f44}
 .brow .bc.pts{color:#1b4fd8}
 .bwho{min-width:0}
+
+/* Joueur académique : barre du haut plus claire que les officiels */
+.slot.academique .topbar{background:linear-gradient(100deg,#7fc4f5,#bfe3fb 55%,#8fd0f7);border-bottom-color:#38c8ff}
+.slot.academique .topbar .name{color:#0a2a5e}
+.slot.academique .topbar .flag{box-shadow:0 0 0 1px rgba(10,42,94,.35)}
 </style>
 </head>
 <body>
@@ -174,7 +179,7 @@ function make(name) {
   el.className = 'slot norank';
   el.innerHTML =
     '<div class="card">' +
-      '<div class="topbar"><img class="flag" alt="" hidden><div class="name"></div><div class="badge" title="Points de la cup"><div class="badge-in"><span data-k="points">—</span></div></div></div>' +
+      '<div class="topbar"><img class="flag" alt="" hidden><div class="name"></div></div>' +
       '<div class="statrow">' +
         '<div class="statcol"><div class="v" data-k="rang">—</div><div class="lab">Place</div></div>' +
         '<div class="statcol mid"><div class="v" data-k="division">—</div><div class="lab">Division</div></div>' +
@@ -208,8 +213,6 @@ function update(el, p) {
   const hasRank = has(p.rang) && Number.isFinite(+p.rang);
   el.classList.toggle('norank', !hasRank);
   setText(k('rang'), hasRank ? '#' + p.rang : '—');
-  setText(k('points'), has(p.points) ? num(p.points) : '—'); // badge jaune = points de la cup, comme dans Fortnite
-  k('points').classList.toggle('long', has(p.points) && String(Math.round(+p.points)).length >= 3);
   for (const f of ['pr', 'division']) {
     if ((f === 'pr' && SETTINGS.showPr === false) || (f === 'division' && SETTINGS.showDivision === false)) p = { ...p, [f]: '' };
     setText(k(f), has(p[f]) ? num(p[f]) : '—');
@@ -224,6 +227,7 @@ function update(el, p) {
     flag.hidden = true;
   }
   // mention sous la carte
+  el.classList.toggle('academique', p.statut === 'academique');
   const tag = el.querySelector('.tag');
   const label = STATUTS[p.statut];
   tag.hidden = !label;
