@@ -208,6 +208,7 @@ h2{font:700 20px/1.1 Arial,sans-serif}
         <label>Rafraîchissement des overlays (secondes)<input type="number" id="s_overlayRefreshSec" min="5" max="300"></label>
         <label>Largeur du classement cup (pixels)<input type="number" id="s_boardWidth" min="360" max="900" step="10"></label>
         <label>Joueurs max dans le classement cup<input type="number" id="s_boardMaxPlayers" min="1" max="50"></label>
+        <label>Games totales de la cup (affichage jouées/total)<input type="number" id="s_maxGames" min="1" max="20"></label>
         <label class="check"><input type="checkbox" id="s_showPr"> Afficher le PR</label>
         <label class="check"><input type="checkbox" id="s_showDivision"> Afficher la division</label>
         <label class="check"><input type="checkbox" id="s_showStatut"> Afficher Officiel / Académique</label>
@@ -249,9 +250,9 @@ const COUNTRIES = [['dz','Algérie'],['de','Allemagne'],['ar','Argentine'],['au'
 const COUNTRY_OPTS = '<option value="">– Aucun –</option>' + COUNTRIES.map(c => `<option value="${c[0]}">${c[1]}</option>`).join('');
 const norm = s => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
 let pw = '', dirty = false, SETTINGS = {}, toastTimer = null;
-const SETTING_FIELDS = ['refreshMinutes','staleMinutes','maxCups','pageSize','maxPages','overlayRefreshSec','boardWidth','boardMaxPlayers'];
+const SETTING_FIELDS = ['refreshMinutes','staleMinutes','maxCups','pageSize','maxPages','overlayRefreshSec','boardWidth','boardMaxPlayers','maxGames'];
 const SETTING_CHECKS = ['citoEnabled','autoDiscover','showPr','showDivision','showStatut','showFlag','showUnranked'];
-const DEFAULT_SETTINGS = { citoEnabled:true, refreshMinutes:15, staleMinutes:45, maxCups:6, pageSize:200, maxPages:3, autoDiscover:false, overlayRefreshSec:20, boardWidth:540, boardMaxPlayers:20, showPr:true, showDivision:true, showStatut:true, showFlag:true, showUnranked:false };
+const DEFAULT_SETTINGS = { citoEnabled:true, refreshMinutes:15, staleMinutes:45, maxCups:6, pageSize:200, maxPages:3, autoDiscover:false, overlayRefreshSec:20, boardWidth:540, boardMaxPlayers:20, maxGames:10, showPr:true, showDivision:true, showStatut:true, showFlag:true, showUnranked:false };
 
 function toast(t) { const el = $('#toast'); el.textContent = t; el.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('show'), 3200); }
 function show(view) { $('#choice').hidden = view !== 'choice'; $('#login').hidden = view !== 'login'; $('#app').hidden = view !== 'app'; if (view === 'login') $('#code').focus(); }

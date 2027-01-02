@@ -41,6 +41,7 @@ const DEFAULT_SETTINGS = {
   overlayRefreshSec: 20,    // délai de rafraîchissement des overlays OBS
   boardWidth: 540,          // largeur du panneau classement cup
   boardMaxPlayers: 20,      // nombre max de joueurs affichés dans le classement cup
+  maxGames: 10,             // nombre total de games de la cup (affichage games jouées/total)
   showPr: true, showDivision: true, showStatut: true, showFlag: true,
   showUnranked: false,      // afficher aussi les joueurs sans rang dans le classement cup
 };
@@ -58,6 +59,7 @@ function cleanSettings(x = {}) {
     overlayRefreshSec: clamp(x.overlayRefreshSec, 5, 300, d.overlayRefreshSec),
     boardWidth: clamp(x.boardWidth, 360, 900, d.boardWidth),
     boardMaxPlayers: clamp(x.boardMaxPlayers, 1, 50, d.boardMaxPlayers),
+    maxGames: clamp(x.maxGames, 1, 20, d.maxGames),
     showPr: b(x.showPr, d.showPr), showDivision: b(x.showDivision, d.showDivision),
     showStatut: b(x.showStatut, d.showStatut), showFlag: b(x.showFlag, d.showFlag),
     showUnranked: b(x.showUnranked, d.showUnranked),

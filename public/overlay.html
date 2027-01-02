@@ -141,6 +141,14 @@ body{font-family:Arial,sans-serif;color:#0a1f44}
 .slot.academique .topbar{background:linear-gradient(100deg,#7fc4f5,#bfe3fb 55%,#8fd0f7);border-bottom-color:#38c8ff}
 .slot.academique .topbar .name{color:#0a2a5e}
 .slot.academique .topbar .flag{box-shadow:0 0 0 1px rgba(10,42,94,.35)}
+
+/* Classement : badge points pentagone jaune, tête de mort élims */
+.brow .bc.pts{display:flex;justify-content:center}
+.ptbadge{width:52px;height:46px;display:grid;place-items:center;background:linear-gradient(160deg,#ffe94d,#ffc21f 55%,#ff9d00);clip-path:polygon(50% 0,100% 32%,82% 100%,18% 100%,0 32%)}
+.ptbadge-in{width:42px;height:37px;display:grid;place-items:center;background:radial-gradient(120% 120% at 50% 30%,#c98a12,#8a5a05 70%,#6e4703);clip-path:polygon(50% 0,100% 32%,82% 100%,18% 100%,0 32%)}
+.ptbadge-in span{font:800 19px/1 Arial,sans-serif;color:#fff6c9;text-shadow:0 0 6px #ffe94d,0 0 12px rgba(255,210,31,.85)}
+.ptbadge-in span.long{font-size:15px}
+.brow .bc .skull{font-size:19px;margin-right:5px;vertical-align:-2px}
 </style>
 </head>
 <body>
@@ -296,9 +304,15 @@ function renderBoard(list, cups) {
     if (st.showStatut !== false && STATUTS[p.statut]) bits.push(STATUTS[p.statut]);
     meta.innerHTML = bits.join(' &nbsp;·&nbsp; ');
     const cell = (v, cls) => { const d = document.createElement('div'); d.className = 'bc' + (cls ? ' ' + cls : ''); d.textContent = has(v) ? num(v) : '—'; return d; };
+    const ptsCell = document.createElement('div'); ptsCell.className = 'bc pts';
+    ptsCell.innerHTML = '<div class="ptbadge"><div class="ptbadge-in"><span' + (has(p.points) && String(Math.round(+p.points)).length >= 3 ? ' class="long"' : '') + '>' + (has(p.points) ? num(p.points) : '—') + '</span></div></div>';
+    const elimCell = document.createElement('div'); elimCell.className = 'bc';
+    elimCell.innerHTML = '<span class="skull">💀</span>' + (has(p.elims) ? num(p.elims) : '—');
+    const gamesCell = document.createElement('div'); gamesCell.className = 'bc';
+    gamesCell.textContent = has(p.games) ? num(p.games) + '/' + (st.maxGames || 10) : '—';
     const whoWrap = document.createElement('div');
     whoWrap.append(who, meta);
-    row.append(pos, whoWrap, cell(p.points, 'pts'), cell(p.elims), cell(p.games));
+    row.append(pos, whoWrap, ptsCell, elimCell, gamesCell);
     board.appendChild(row);
   });
   root.appendChild(board);
