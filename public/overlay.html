@@ -129,7 +129,7 @@ body{font-family:Arial,sans-serif;color:#0a1f44}
 
 /* Classement cup : colonnes points / éliminations / games */
 .board{width:var(--w,660px)}
-.bhead,.brow{display:grid;grid-template-columns:64px minmax(0,1fr) 74px 74px 74px;gap:8px;align-items:center}
+.bhead,.brow{display:grid;grid-template-columns:64px minmax(0,1fr) 88px 74px 74px;gap:8px;align-items:center}
 .bhead{padding:7px 16px 7px 0;background:#eaf0fc;color:#5e6f94;font:700 11px/1 Arial,sans-serif;letter-spacing:1.5px;text-transform:uppercase}
 .bhead .bc,.brow .bc{text-align:center}
 .brow{padding:9px 16px 9px 0}
@@ -144,10 +144,10 @@ body{font-family:Arial,sans-serif;color:#0a1f44}
 
 /* Classement : badge points pentagone jaune, tête de mort élims */
 .brow .bc.pts{display:flex;justify-content:center}
-.ptbadge{width:52px;height:46px;display:grid;place-items:center;background:linear-gradient(160deg,#ffe94d,#ffc21f 55%,#ff9d00);clip-path:polygon(50% 0,100% 32%,82% 100%,18% 100%,0 32%)}
-.ptbadge-in{width:42px;height:37px;display:grid;place-items:center;background:radial-gradient(120% 120% at 50% 30%,#c98a12,#8a5a05 70%,#6e4703);clip-path:polygon(50% 0,100% 32%,82% 100%,18% 100%,0 32%)}
-.ptbadge-in span{font:800 19px/1 Arial,sans-serif;color:#fff6c9;text-shadow:0 0 6px #ffe94d,0 0 12px rgba(255,210,31,.85)}
-.ptbadge-in span.long{font-size:15px}
+.ptbadge{width:66px;height:60px;filter:drop-shadow(0 2px 5px rgba(120,70,0,.45));display:grid;place-items:center;background:linear-gradient(160deg,#ffe94d,#ffc21f 55%,#ff9d00);clip-path:polygon(50% 0,100% 32%,82% 100%,18% 100%,0 32%)}
+.ptbadge-in{width:54px;height:49px;display:grid;place-items:center;background:radial-gradient(120% 120% at 50% 30%,#c98a12,#8a5a05 70%,#6e4703);clip-path:polygon(50% 0,100% 32%,82% 100%,18% 100%,0 32%)}
+.ptbadge-in span{font:800 25px/1 Arial,sans-serif;color:#fff6c9;text-shadow:0 0 6px #ffe94d,0 0 12px rgba(255,210,31,.85)}
+.ptbadge-in span.long{font-size:19px}
 .brow .bc .skull{font-size:19px;margin-right:5px;vertical-align:-2px}
 </style>
 </head>
