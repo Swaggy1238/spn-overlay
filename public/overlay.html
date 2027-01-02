@@ -161,6 +161,16 @@ body{font-family:Arial,sans-serif;color:#0a1f44}
 .bname{color:#0a1f44}
 .brow.academique{background:linear-gradient(100deg,#eaf6ff,#f4fbff)}
 .brow.academique .bpos{background:#7fc4f5;color:#0a2a5e}
+
+/* Classement : taille fixe, rien ne déborde sous les colonnes */
+.board{width:680px;max-width:680px}
+.bhead,.brow{grid-template-columns:64px minmax(0,1fr) 92px 88px 84px}
+.brow{height:74px;padding-top:0;padding-bottom:0;box-sizing:border-box}
+.bpos{height:74px;display:flex;align-items:center;justify-content:center}
+.bwho{overflow:hidden;padding-left:4px}
+.bname,.bmeta{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brow .bc{display:flex;align-items:center;justify-content:center;gap:7px}
+.crosshair{width:27px;height:27px;flex:none}
 </style>
 </head>
 <body>
@@ -319,7 +329,7 @@ function renderBoard(list, cups) {
     const ptsCell = document.createElement('div'); ptsCell.className = 'bc pts';
     ptsCell.innerHTML = '<div class="ptbadge"><div class="ptbadge-in"><span' + (has(p.points) && String(Math.round(+p.points)).length >= 3 ? ' class="long"' : '') + '>' + (has(p.points) ? num(p.points) : '—') + '</span></div></div>';
     const elimCell = document.createElement('div'); elimCell.className = 'bc';
-    elimCell.innerHTML = '<span class="skull">💀</span>' + (has(p.elims) ? num(p.elims) : '—');
+    elimCell.innerHTML = '<svg class="crosshair" viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" fill="#05070c"/><circle cx="50" cy="50" r="30" fill="none" stroke="#fff" stroke-width="9"/><path d="M50 8v24M50 68v24M8 50h24M68 50h24" stroke="#fff" stroke-width="11"/></svg>' + '<span>' + (has(p.elims) ? num(p.elims) : '—') + '</span>';
     const gamesCell = document.createElement('div'); gamesCell.className = 'bc';
     gamesCell.textContent = has(p.games) ? num(p.games) + '/' + (st.maxGames || 10) : '—';
     const whoWrap = document.createElement('div');
