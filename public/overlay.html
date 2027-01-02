@@ -149,6 +149,18 @@ body{font-family:Arial,sans-serif;color:#0a1f44}
 .ptbadge-in span{font:800 25px/1 Arial,sans-serif;color:#fff6c9;text-shadow:0 0 6px #ffe94d,0 0 12px rgba(255,210,31,.85)}
 .ptbadge-in span.long{font-size:19px}
 .brow .bc .skull{font-size:19px;margin-right:5px;vertical-align:-2px}
+
+/* Classement : même DA que les cartes joueurs */
+.board{border:0;border-radius:8px;overflow:hidden;box-shadow:0 6px 20px rgba(4,26,61,.35);font-family:Arial,sans-serif}
+.board h1{background:linear-gradient(100deg,#0a2a5e,#041a3d 55%,#06245c);border-bottom:3px solid #00c2ff;font:700 26px/1 Arial,sans-serif;letter-spacing:.2px}
+.board .sub{background:#eaf0fc;color:#0a1f44;font-weight:600}
+.bhead{background:#fff;color:#8a97ad;border-bottom:1px solid #e3eaf6}
+.brow{background:#fff}
+.bpos{background:#041a3d;color:#fff}
+.brow:nth-child(3) .bpos{background:#041a3d;color:#fff}
+.bname{color:#0a1f44}
+.brow.academique{background:linear-gradient(100deg,#eaf6ff,#f4fbff)}
+.brow.academique .bpos{background:#7fc4f5;color:#0a2a5e}
 </style>
 </head>
 <body>
@@ -280,7 +292,7 @@ function renderBoard(list, cups) {
   }
   ranked.forEach(p => {
     const row = document.createElement('div');
-    row.className = 'brow';
+    row.className = 'brow' + (p.statut === 'academique' ? ' academique' : '');
     const pos = document.createElement('div');
     pos.className = 'bpos'; pos.textContent = p.rangCup ? '#' + p.rangCup : '—';
     pos.style.fontSize = String(p.rangCup).length >= 3 ? '20px' : '';
