@@ -125,6 +125,11 @@ h2{font:700 20px/1.1 Arial,sans-serif}
 .choicebtn:active{transform:scale(.985)}
 .choicebtn b{display:block;font:800 italic 30px/1.1 'Arial Narrow',Arial,sans-serif;letter-spacing:.5px}
 .choicebtn span{display:block;margin-top:6px;color:#bcd9ff;font-weight:600;font-size:15px}
+
+.idrow{display:flex;gap:8px}
+.idrow input{flex:1;min-width:0;background:#eef2f8;color:#5b6b82}
+.idrow input:not([readonly]){background:#fff;color:inherit}
+.idrow .unlock{flex:none;padding:0 14px;border:1px solid #c9d6ee;border-radius:8px;background:#fff;color:#0a1f44;font:600 13px Arial,sans-serif;cursor:pointer}
 </style>
 </head>
 <body>
@@ -320,7 +325,7 @@ function addRow(p = {}) {
     '<div class="pgrid">' +
     '<label class="full">Pseudo affiché<input data-f="pseudo" maxlength="32" placeholder="Ex : Marsiho"></label>' +
     '<label class="full">Pseudo Epic (classement)<input data-f="epic" maxlength="32" placeholder="Vide = même pseudo"></label>' +
-    '<label class="full">Epic ID (auto, suit les changements de pseudo)<input data-f="epicId" maxlength="64" placeholder="Se remplit tout seul en cup"></label>' +
+    '<label class="full">Epic ID (auto, suit les changements de pseudo)<span class="idrow"><input data-f="epicId" maxlength="64" placeholder="Se remplit tout seul en cup" readonly><button type="button" class="unlock" title="Modifier l\'Epic ID">✏️ Modifier</button></span></label>' +
     '<label>Pays<select data-f="pays">' + COUNTRY_OPTS + '</select></label>' +
     '<label>Mention<select data-f="statut"><option value="">Aucune</option><option value="officiel">Joueur Officiel</option><option value="academique">Joueur Académique</option></select></label>' +
     '<label>PR<input data-f="pr" type="number" min="0" placeholder="Ex : 21700"></label>' +
@@ -330,6 +335,12 @@ function addRow(p = {}) {
     '</div>';
   const set = (f, v) => { if (v !== null && v !== undefined) card.querySelector(`[data-f="${f}"]`).value = v; };
   ['pseudo','epic','epicId','pays','pr','division','statut','rangManuel'].forEach(f => set(f, p[f]));
+  card.querySelector('.unlock').addEventListener('click', ev => {
+    const inp = card.querySelector('[data-f="epicId"]');
+    inp.readOnly = false; inp.focus(); inp.select();
+    ev.currentTarget.textContent = '🔓 Modifiable';
+    ev.currentTarget.disabled = true;
+  });
   card.dataset.aliases = JSON.stringify(p.aliases || []);
   const actifBox = card.querySelector('[data-f="actif"]');
   actifBox.checked = p.actif !== false;
